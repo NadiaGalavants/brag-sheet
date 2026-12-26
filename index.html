@@ -450,7 +450,7 @@ function render(){
  if(store==='loading'){main.innerHTML=`<section class="band"><div class="wrap"><p class="mute">${stale?'Still connecting to your saved sheet. It will appear as soon as it loads.':'Opening your brag sheet…'}</p></div></section>`;return}
  const r=route();
  const v={home:isGame()?gameHome:proHome,timeline:timeline,skills:skills,projects:projects,kudos:kudos,stories:stories,writeups:writeups,setup:setup,send:sender}[r];
- main.innerHTML=(stale?`<div class="band" style="padding-block:10px;background:var(--pink)"><div class="wrap small">Your sheet may be out of date while the connection is slow.</div></div>`:'')+(store==='local'&&OWNER?`<div class="band" style="padding-block:10px;background:var(--pink)"><div class="wrap small">Test version · saved on this device only · back up from Settings → Export · <a href="https://github.com/NadiaGalavants/brag-sheet/issues/new" target="_blank" rel="noopener">send feedback</a></div></div>`:'')+v();
+ main.innerHTML=(stale?`<div class="band" style="padding-block:10px;background:var(--pink)"><div class="wrap small">Your sheet may be out of date while the connection is slow.</div></div>`:'')+v();
  after(r);
  if(isGame()&&store!=='loading'){const g=game();if(lastLvl!==null&&g.lvl>lastLvl&&!S.profile.officeSafe)lvlUp();lastLvl=g.lvl}
 }
