@@ -96,7 +96,11 @@ label{font-weight:600;font-size:15px;display:block;margin:0 0 4px}
 .qcap input#qTitle::placeholder{color:#6f6a86;opacity:1}
 .qcap .chip{background:light-dark(#ffffff26,#0b144626);color:var(--onacc)}
 .qcap .chip[aria-pressed=true]{background:var(--onacc);color:var(--acc)}
-.qcap input[type=date]{width:auto;min-height:40px;background:#FFFCEA;color:#14163a;border:2px solid #FFF4B0;color-scheme:light}
+.qcap input[type=date]{width:auto;min-width:150px;min-height:40px;background:#FFFCEA;color:#14163a;border:2px solid #FFF4B0;color-scheme:light;font:600 15px var(--bf);margin:0}
+.dpick{position:relative;display:inline-flex;margin:0;font-size:15px}
+.dpick span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#6f6a86;font:600 15px var(--bf);pointer-events:none}
+.dpick:not(.has) input,.dpick:not(.has) input::-webkit-datetime-edit{color:transparent}
+.dpick.has span{display:none}
 .qcap .btn{background:var(--onacc);color:var(--acc)}
 .qcap .btn.ghost{background:transparent;color:var(--onacc);box-shadow:inset 0 0 0 2px var(--onacc)}
 .stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -460,7 +464,7 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 let qDate='today';
 function qcap(){const g=isGame();return `<form class="qcap" id="qForm"><label for="qTitle">${g?'Which quest did you complete?':'What did you win today?'}</label>
  <input id="qTitle" placeholder="Fixed the broken report for the finance team" autocomplete="off">
- <div class="chips" role="group" aria-label="Happened on">${[['today','Today'],['yday','Yesterday'],['lweek','Last week']].map(([k,l])=>`<button type="button" class="chip" data-q="${k}" aria-pressed="${qDate===k}">${l}</button>`).join('')}<input type="date" id="qPick" aria-label="Pick a date" max="${today()}" value="${/^\d/.test(qDate)?qDate:''}"></div>
+ <div class="chips" role="group" aria-label="Happened on">${[['today','Today'],['yday','Yesterday'],['lweek','Last week']].map(([k,l])=>`<button type="button" class="chip" data-q="${k}" aria-pressed="${qDate===k}">${l}</button>`).join('')}<label class="dpick ${/^\d/.test(qDate)?'has':''}" for="qPick"><span>Other date</span><input type="date" id="qPick" aria-label="Pick another date" max="${today()}" value="${/^\d/.test(qDate)?qDate:''}"></label></div>
  <div class="row"><button class="btn">${g?'Complete quest':'Save win'}</button><button type="button" class="btn ghost" id="qMore">Add details</button></div></form>`}
 const qDay=()=>qDate==='today'?today():qDate==='yday'?addDays(today(),-1):qDate==='lweek'?addDays(today(),-7):qDate;
 function remList(){const r=reminders();if(!r.length)return `<p class="mute">Nothing needs your attention. Log wins as they happen and the reminders will keep track.</p>`;return `<ul class="list">${r.map(x=>`<li class="rem"><p>${x.safe?x.t:esc(x.t)}</p><span class="row"><button class="btn sm" data-act="${x.a}" data-id="${x.id||''}">${x.b}</button><button class="link" data-act="hide" data-id="${x.k}" aria-label="Dismiss for today">Later</button></span></li>`).join('')}</ul>`}
@@ -809,7 +813,7 @@ $('#toastAct').addEventListener('click',()=>{$('#toast').style.display='none';to
 
 document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-close]')){ev.target.closest('dialog')?.close();return}
- const q=ev.target.closest('[data-q]');if(q){qDate=q.dataset.q;$$('[data-q]').forEach(c=>c.setAttribute('aria-pressed',c===q));$('#qPick').value='';return}
+ const q=ev.target.closest('[data-q]');if(q){qDate=q.dataset.q;$$('[data-q]').forEach(c=>c.setAttribute('aria-pressed',c===q));$('#qPick').value='';$('#qPick').parentNode.classList.remove('has');return}
  if(ev.target.id==='qMore'){openEntry(null,{title:$('#qTitle').value.trim(),date:qDay(),open:true});$('#qTitle').value='';return}
  const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(b.tagName==='SELECT'||(b.tagName==='INPUT'&&a!=='mile'&&a!=='wsel'))return;
@@ -855,7 +859,7 @@ document.addEventListener('click',ev=>{
  }
 });
 document.addEventListener('change',ev=>{const t=ev.target;
- if(t.id==='qPick'&&t.value){qDate=t.value>today()?today():t.value;$$('[data-q]').forEach(c=>c.setAttribute('aria-pressed','false'))}
+ if(t.id==='qPick'){t.parentNode.classList.toggle('has',!!t.value)}if(t.id==='qPick'&&t.value){qDate=t.value>today()?today():t.value;$$('[data-q]').forEach(c=>c.setAttribute('aria-pressed','false'))}
  if(t.dataset.act==='relink'){put('endorse',{...clone(S.endorse[t.dataset.id]),entryId:t.value})}
 });
 $('#modeBtn').addEventListener('click',()=>putProfile({...S.profile,mode:isGame()?'pro':'game'}));
