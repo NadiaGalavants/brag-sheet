@@ -213,7 +213,7 @@ body.game:not(.safe) h1{letter-spacing:.5px}
     <div class="field"><label for="fCat">Category</label><select id="fCat"></select></div>
     <div class="field"><label for="fProj">Project</label><select id="fProj"></select></div>
    </div>
-   <div class="field"><label for="fSkills">Skills (comma separated)</label><input id="fSkills" placeholder="SQL, stakeholder management" autocomplete="off"></div>
+   <div class="field"><label for="fSkills">Skills (comma separated)</label><input id="fSkills" placeholder="SQL, stakeholder management" autocomplete="off"><div class="chips" id="skillSug" style="margin-top:6px"></div></div>
    <h3>Impact</h3>
    <div class="grid2">
     <div class="field"><label for="fHours">Hours saved</label><input id="fHours" inputmode="decimal" placeholder="e.g. 4 a week"></div>
@@ -311,6 +311,71 @@ const CATS=['Delivery','Process improvement','Helping the team','Mentoring','Lea
 const CLASS={'Delivery':'Ranger','Process improvement':'Artificer','Helping the team':'Cleric','Mentoring':'Sage','Leadership':'Paladin','Customer':'Bard','Learning':'Scholar','Recognition':'Champion'};
 const COMPS=['Leadership','Conflict','Failure','Influence','Teamwork','Problem solving','Initiative','Customer focus','Communication','Learning'];
 const STR={none:'No evidence',self:'Self-reported',documented:'Documented',verified:'Verified'};
+
+/* ---------- interview: what the person does ---------- */
+// Each type of work: game class, example wins (title placeholders), suggested skills,
+// and "did you…?" prompts as [question, example title, category].
+const FAM={
+ ops:{n:'Operations, admin or logistics',cls:'Ranger',
+  ex:['Cut the weekly stock check from 3 hours to 1','Cleared the supplier backlog before the deadline','Set up a booking process the whole office now uses'],
+  sk:['Process design','Excel','Scheduling','Supplier management','Problem solving','Attention to detail'],
+  p:[['Did you fix a problem that kept coming back?','Fixed the recurring double-booking issue in the shared calendar','Process improvement'],['Did you make a task faster or simpler?','Turned the 20-step onboarding checklist into a 5-minute form','Process improvement'],['Did you step in when something went wrong?','Saved the delivery when the courier cancelled at the last minute','Delivery'],['Did you spot a risk before it became a problem?','Spotted a contract renewal two weeks before it lapsed','Delivery']]},
+ sales:{n:'Sales or business development',cls:'Bard',
+  ex:['Closed a £40k renewal a month early','Booked 12 new meetings from one campaign','Won back a customer who had cancelled'],
+  sk:['Negotiation','Prospecting','CRM','Relationship building','Presenting','Forecasting'],
+  p:[['Did you win or renew a deal?','Renewed the Acme contract for 2 years','Customer'],['Did you open a new door?','Got a first meeting with a target account','Delivery'],['Did you beat a target?','Hit 120% of the quarterly pipeline target','Delivery'],['Did a customer say something nice?','Client said our proposal was the clearest they had seen','Recognition']]},
+ eng:{n:'Software, data or IT',cls:'Artificer',
+  ex:['Cut the dashboard load time from 8s to 2s','Fixed the login bug affecting 300 users','Automated the weekly sales report'],
+  sk:['Python','SQL','Debugging','System design','Code review','Automation'],
+  p:[['Did you ship something?','Shipped the new export feature to all customers','Delivery'],['Did you fix a tricky bug or outage?','Found the root cause of the nightly job failures','Delivery'],['Did you automate a manual task?','Automated the monthly data refresh, saving 4 hours','Process improvement'],['Did you make something faster, cheaper or more reliable?','Cut cloud costs by 15% by right-sizing servers','Process improvement']]},
+ mkt:{n:'Marketing, comms or content',cls:'Bard',
+  ex:['Launched the spring campaign with 3× the usual sign-ups','Wrote the newsletter with our best-ever open rate','Rebuilt the landing page and doubled conversions'],
+  sk:['Copywriting','Campaign planning','Analytics','Social media','Brand','Presenting'],
+  p:[['Did you launch or publish something?','Published the customer story that sales now send to every lead','Delivery'],['Did a number go up because of your work?','Grew Instagram followers by 18% in a month','Customer'],['Did you make another team’s job easier?','Made a sales deck template that saves each rep an hour a week','Helping the team'],['Did your work get praised or shared?','Our campaign was shared by the CEO on LinkedIn','Recognition']]},
+ fin:{n:'Finance or accounting',cls:'Alchemist',
+  ex:['Closed month-end two days early','Found £8k of duplicate payments','Built the forecast model the board now uses'],
+  sk:['Excel','Forecasting','Reconciliation','Reporting','Compliance','Attention to detail'],
+  p:[['Did you find money that was being lost?','Found £8k of duplicate supplier payments','Process improvement'],['Did you speed up a close or a report?','Cut the monthly reporting pack from 3 days to 1','Process improvement'],['Did you help someone make a decision?','Built the cost model that settled the office-move decision','Delivery'],['Did you pass an audit or check smoothly?','Got through the year-end audit with no findings','Delivery']]},
+ people:{n:'HR, people or recruitment',cls:'Cleric',
+  ex:['Hired 3 engineers in a month','Ran the induction for 15 new starters','Helped resolve a difficult team conflict'],
+  sk:['Recruiting','Coaching','Employee relations','Policy','Facilitation','Listening'],
+  p:[['Did you fill a hard role?','Hired a senior engineer after a 6-month search','Delivery'],['Did you help someone through a tough situation?','Supported a colleague returning from long-term sick leave','Helping the team'],['Did you improve a people process?','Cut time-to-offer from 4 weeks to 10 days','Process improvement'],['Did you run a session people valued?','Ran a wellbeing workshop rated 4.8 out of 5','Leadership']]},
+ support:{n:'Customer service or support',cls:'Paladin',
+  ex:['Turned an angry customer into a 5-star review','Cleared the ticket backlog before the holidays','Wrote a help article that cut repeat questions'],
+  sk:['Empathy','Troubleshooting','De-escalation','Product knowledge','Writing','Patience'],
+  p:[['Did you turn an unhappy customer around?','Calmed a customer threatening to leave; they renewed','Customer'],['Did you spot a pattern and fix the cause?','Noticed 30 tickets about one bug and got it fixed','Process improvement'],['Did you get great feedback?','Got a 5-star review that named me','Recognition'],['Did you help a new teammate?','Shadowed and coached a new support starter','Mentoring']]},
+ health:{n:'Healthcare or care work',cls:'Healer',
+  ex:['Covered an extra shift when the ward was short','Spotted a medication error before it reached a patient','Trained two new staff on the new system'],
+  sk:['Patient care','Safety','Teamwork','Communication','Calm under pressure','Record keeping'],
+  p:[['Did you keep someone safe?','Spotted a medication error before it reached a patient','Customer'],['Did you go beyond your shift or role?','Stayed to support a family through a difficult evening','Helping the team'],['Did a patient or family thank you?','Family wrote a thank-you card to the ward naming me','Recognition'],['Did you teach or support a colleague?','Showed a new nurse how to use the new handover system','Mentoring']]},
+ edu:{n:'Teaching or education',cls:'Sage',
+  ex:['Helped a struggling student pass their exam','Wrote a lesson plan the whole department now uses','Ran the school open evening'],
+  sk:['Lesson planning','Classroom management','Mentoring','Assessment','Parent communication','Patience'],
+  p:[['Did a student make a breakthrough?','Helped a student who was failing reach a pass','Customer'],['Did you create something others now use?','Made revision guides now used across the year group','Delivery'],['Did you take on something extra?','Ran the after-school coding club','Leadership'],['Did a parent or colleague thank you?','A parent emailed the head to thank me','Recognition']]},
+ creative:{n:'Design or creative work',cls:'Artisan',
+  ex:['Redesigned the sign-up screens; support tickets fell 30%','Delivered the brand refresh on time','Ran a user test that changed the roadmap'],
+  sk:['UX design','Figma','User research','Illustration','Presenting','Feedback'],
+  p:[['Did your design change a number?','Simplified checkout and cut drop-off by 12%','Customer'],['Did you deliver a project or asset?','Delivered the new brand guidelines','Delivery'],['Did you run research that changed a decision?','User interviews showed customers wanted export, not sharing','Delivery'],['Did you raise the quality bar for others?','Set up a shared component library for the team','Process improvement']]},
+ other:{n:'Something else',cls:'Adventurer',
+  ex:['Fixed the broken report for the finance team','Finished the project a week early','Trained a new colleague'],
+  sk:['Problem solving','Communication','Teamwork','Organisation','Initiative','Reliability'],
+  p:[['Did you fix something that annoyed people?','Fixed the shared printer queue that kept jamming','Process improvement'],['Did you finish something important?','Finished the quarterly plan a week early','Delivery'],['Did you handle a difficult situation well?','Calmed a tense meeting and got agreement on next steps','Leadership']]}
+};
+const COMMONP=[['Did you help someone without being asked?','Covered for a colleague who was off sick','Helping the team'],['Did you learn something new and use it?','Learned pivot tables and used them in the monthly report','Learning'],['Did anyone thank you, even in passing?','Thanked by the head of sales for the quick turnaround','Recognition']];
+const MGRP=[['Did someone on your team grow because of you?','Coached Priya to run her first client meeting','Mentoring'],['Did you remove a blocker for your team?','Got the sign-off that had held the team up for 2 weeks','Leadership'],['Did you make a hard call?','Paused a failing project and moved the team to a better one','Leadership']];
+const GOOD=[['ontime','Delivering on time','Delivery'],['problems','Solving problems','Process improvement'],['helping','Helping colleagues','Helping the team'],['customers','Happy customers','Customer'],['money','Bringing in money','Customer'],['saving','Saving time or money','Process improvement'],['learning','Learning new things','Learning'],['leading','Leading others','Leadership'],['creating','Creating something new','Delivery']];
+const METRICS=[['hours','Time saved'],['money','Money saved or earned'],['people','People helped'],['errors','Quality and fewer mistakes'],['customer','Customer results']];
+const GOALS=[['promo','A promotion'],['raise','A raise'],['job','A new job'],['review','A good review'],['remember','Just remembering what I did']];
+const fam=()=>FAM[S.profile.work]||null;
+const dayN=()=>Math.floor(pd(today())/864e5);
+function myPrompts(){const p=S.profile,f=fam()||FAM.other;let list=[...f.p,...(p.manages?MGRP:[]),...COMMONP];
+ const want=new Set((p.good||[]).map(k=>GOOD.find(g=>g[0]===k)?.[2]).filter(Boolean));
+ const w=Math.floor(dayN()/7),rot=(a,k)=>a.length?Array.from({length:Math.min(k,a.length)},(_,i)=>a[(w*k+i)%a.length]):[];
+ const pref=list.filter(x=>want.has(x[2])),rest=list.filter(x=>!want.has(x[2]));
+ const out=want.size?[...rot(pref,2),...rot(rest,1)]:rot(list,3);
+ for(const x of [...pref,...rest])if(out.length<3&&!out.includes(x))out.push(x);
+ return out.filter((x,i,a)=>a.indexOf(x)===i).slice(0,3)}
+const goalText=()=>({promo:'Working towards a promotion',raise:'Building the case for a raise',job:'Getting ready for a new job',review:'Getting ready for a good review',remember:'Keeping a record of what I do'}[S.profile.goal]||'');
 const CONF=/confiden|internal only|financ|salary|payroll|nda|secret|restricted|client list|private/i;
 const NAV=[['home','Home','Character'],['timeline','Timeline','Quest log'],['skills','Skills','Skill tree'],['projects','Projects','Campaigns'],['kudos','Recognition','Party buffs'],['stories','Stories','Tales'],['writeups','Write-ups','Scribe'],['setup','Settings','Camp']];
 const OUT={
@@ -404,7 +469,7 @@ function game(){
  const cat={};es.forEach(e=>{if(e.category)cat[e.category]=(cat[e.category]||0)+1});
  const top=Object.entries(cat).sort((a,b)=>b[1]-a[1])[0];
  const c={n:es.length,ev:es.filter(e=>(e.evidence||[]).length).length,num:es.filter(hasNum).length,star:es.filter(starDone).length,cat,ver:liveEnd().filter(x=>x.source==='inbox').length,end:liveEnd().length,stars:liveEnd().reduce((a,x)=>a+(+x.stars||0),0),streak:best,boss:Object.values(S.projects).filter(p=>p.done).length};
- return {xp,lvl:n,lo,hi,prog:(xp-lo)/(hi-lo),streak:run,best,mult,freezes,cls:top?CLASS[top[0]]:'Adventurer',c};
+ return {xp,lvl:n,lo,hi,prog:(xp-lo)/(hi-lo),streak:run,best,mult,freezes,cls:fam()&&S.profile.work!=='other'?fam().cls:top?CLASS[top[0]]:'Adventurer',c};
 }
 const BADGES=[
  ['First Blood','Log your first win',c=>c.n>=1,'M8 20l10-14 4 4-14 10z M6 22l3-3'],
@@ -431,7 +496,7 @@ function reminders(){
  if(p.remind===false)return r;
  const thisWk=es.filter(e=>e.loggedOn&&wk(tsDay(e.loggedOn))===wk(t)).length;
  const [hh,mm]=(p.wrapTime||'15:30').split(':').map(Number);const day=now.getDay();
- if((day===5&&(now.getHours()*60+now.getMinutes())>=hh*60+mm)||day===6||day===0)r.push({k:'fri',t:T(`Friday wrap-up: what went well this week? You have logged ${thisWk} ${thisWk===1?'win':'wins'} so far.`,`End-of-week quest: what went well? ${thisWk} logged so far.`),a:'new',b:'Log a win'});
+ if((day===5&&(now.getHours()*60+now.getMinutes())>=hh*60+mm)||day===6||day===0)r.push({k:'fri',t:T(`Friday wrap-up: what went well this week? You have logged ${thisWk} ${thisWk===1?'win':'wins'} so far.${S.profile.onboarded?' '+myPrompts()[0][0]:''}`,`End-of-week quest: what went well? ${thisWk} logged so far.`),a:'new',b:'Log a win'});
  if(p.nextReview){const d=diffDays(t,p.nextReview);if(d>=0&&d<=30){const rd=readiness();r.push({k:'rev',t:T(`Your review is in ${d} ${d===1?'day':'days'}. Readiness is ${rd.score}%.`,`The season finale is in ${d} ${d===1?'day':'days'}. Readiness ${rd.score}%.`),a:'go-writeups',b:'Draft a case'})}}
  Object.values(S.projects).filter(pr=>!pr.done&&pr.end&&pr.end<t).slice(0,2).forEach(pr=>r.push({k:'p'+pr.id,t:`${esc(pr.name)} ended on ${fmt(pr.end)}. What were the results and numbers?`,a:'proj',id:pr.id,b:'Add results',safe:1}));
  es.filter(e=>!(e.evidence||[]).length&&e.loggedOn&&diffDays(tsDay(e.loggedOn),t)>=3&&diffDays(tsDay(e.loggedOn),t)<=30).slice(0,3).forEach(e=>r.push({k:'e'+e.id,t:`Got a screenshot or email for “${esc(e.title)}”?`,a:'edit',id:e.id,b:'Add proof',safe:1}));
@@ -444,15 +509,16 @@ const pendingInbox=()=>inboxItems().filter(i=>!i.withdrawn&&!S.endorse['in-'+i.u
 
 /* ---------- rendering ---------- */
 function applyMode(){document.body.classList.toggle('game',isGame());document.body.classList.toggle('safe',!!S.profile.officeSafe);$('#modeBtn').textContent=isGame()?'Professional mode':'Game mode';$('#modeBtn').hidden=!OWNER}
-function route(){const h=location.hash.slice(1);if(h.startsWith('vouch'))return OWNER?'kudos':'send';return NAV.some(n=>n[0]===h)?h:'home'}
+function route(){const h=location.hash.slice(1);if(h.startsWith('vouch'))return OWNER?'kudos':'send';if(h==='about')return 'about';return NAV.some(n=>n[0]===h)?h:'home'}
 function renderNav(){const r=route();$('#nav').innerHTML=OWNER?NAV.map(([k,p,g])=>`<a href="#${k}" ${r===k?'aria-current="page"':''}>${T(p,g)}</a>`).join('')+`<a href="#" class="plus" data-act="new">+ ${T('Win','Quest')}</a>`:''}
 function render(){
  const a=document.activeElement;
  if(a&&main.contains(a)&&a.matches('input,textarea,select')){pending=true;return}
  pending=false;renderNav();
  if(store==='loading'){main.innerHTML=`<section class="band"><div class="wrap"><p class="mute">${stale?'Still connecting to your saved sheet. It will appear as soon as it loads.':'Opening your brag sheet…'}</p></div></section>`;return}
- const r=route();
- const v={home:isGame()?gameHome:proHome,timeline:timeline,skills:skills,projects:projects,kudos:kudos,stories:stories,writeups:writeups,setup:setup,send:sender}[r];
+ let r=route();
+ if(r==='home'&&OWNER&&!S.profile.onboarded&&!S.profile.skippedAbout&&!Object.keys(S.entries).length)r='about';
+ const v={home:isGame()?gameHome:proHome,timeline:timeline,skills:skills,projects:projects,kudos:kudos,stories:stories,writeups:writeups,setup:setup,send:sender,about:about}[r];
  main.innerHTML=(stale?`<div class="band" style="padding-block:10px;background:var(--pink)"><div class="wrap small">Your sheet may be out of date while the connection is slow.</div></div>`:'')+v();
  after(r);
  if(isGame()&&store!=='loading'){const g=game();if(lastLvl!==null&&g.lvl>lastLvl&&!S.profile.officeSafe)lvlUp();lastLvl=g.lvl}
@@ -463,9 +529,15 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 let qDate='today';
 function qcap(){const g=isGame();return `<form class="qcap" id="qForm"><label for="qTitle">${g?'Which quest did you complete?':'What did you win today?'}</label>
- <input id="qTitle" placeholder="Fixed the broken report for the finance team" autocomplete="off">
+ <input id="qTitle" placeholder="${esc((fam()||FAM.other).ex[dayN()%(fam()||FAM.other).ex.length])}" autocomplete="off">
  <div class="chips" role="group" aria-label="Happened on">${[['today','Today'],['yday','Yesterday'],['lweek','Last week']].map(([k,l])=>`<button type="button" class="chip" data-q="${k}" aria-pressed="${qDate===k}">${l}</button>`).join('')}<label class="dpick ${/^\d/.test(qDate)?'has':''}" for="qPick"><span>Other date</span><input type="date" id="qPick" aria-label="Pick another date" max="${today()}" value="${/^\d/.test(qDate)?qDate:''}"></label></div>
  <div class="row"><button class="btn">${g?'Complete quest':'Save win'}</button><button type="button" class="btn ghost" id="qMore">Add details</button></div></form>`}
+function missedBand(){const p=S.profile,g=isGame();
+ if(!p.onboarded&&!p.skippedAbout)return `<section class="band pink"><div class="wrap row" style="justify-content:space-between"><div style="flex:1 1 320px"><h2>${g?'Choose your class':'Make Brag Sheet fit your job'}</h2><p style="margin:0">Answer 5 quick questions and the app will suggest the kinds of wins people in your role often forget to record.</p></div><span class="row"><button class="btn" data-act="about">Start (1 minute)</button><button class="link" data-act="aboutlater">Not now</button></span></div></section>`;
+ const ps=myPrompts(),gt=goalText();
+ return `<section class="band pink"><div class="wrap"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">${g?'Side quests you may have completed':'Wins you might have missed'}</h2><span class="small">${gt?esc(gt)+' · ':''}${p.onboarded?'<button class="link" data-act="about">Change my answers</button>':'<button class="link" data-act="about">Tailor these to my job</button>'}</span></div>
+ <p class="small" style="margin:6px 0 14px">Tap one that happened to log it. New ideas each week.</p>
+ <div class="cards">${ps.map((x,i)=>`<button class="card win" data-act="prompt" data-id="${i}"><h3>${esc(x[0])}</h3><span class="small mute">For example: ${esc(x[1])}</span><span class="tag" style="align-self:flex-start">${esc(x[2])}</span></button>`).join('')}</div></div></section>`}
 const qDay=()=>qDate==='today'?today():qDate==='yday'?addDays(today(),-1):qDate==='lweek'?addDays(today(),-7):qDate;
 function remList(){const r=reminders();if(!r.length)return `<p class="mute">Nothing needs your attention. Log wins as they happen and the reminders will keep track.</p>`;return `<ul class="list">${r.map(x=>`<li class="rem"><p>${x.safe?x.t:esc(x.t)}</p><span class="row"><button class="btn sm" data-act="${x.a}" data-id="${x.id||''}">${x.b}</button><button class="link" data-act="hide" data-id="${x.k}" aria-label="Dismiss for today">Later</button></span></li>`).join('')}</ul>`}
 function meters(rd){return [['Evidence',rd.ev,rd.n],['Impact numbers',rd.num,rd.n],['Kudos (target 3)',Math.min(rd.en,3),3],['STAR stories (target 5)',Math.min(rd.st,5),5]].map(([l,a,b])=>`<div class="meter"><span>${l}</span><div class="track"><i style="width:${pct(a,b)}%"></i></div><b>${pct(a,b)}%</b></div>`).join('')}
@@ -486,6 +558,7 @@ function proHome(){
  <div class="stat surf wide">${d!==null&&d>=0?`<b>${d}</b><span>${d===1?'day':'days'} until your review · readiness ${rd.score}%</span>`:`<b>${es.length}</b><span>${es.length===1?'win':'wins'} on your sheet. <button class="link" data-act="go-setup">Set your review date</button></span>`}</div></div></div></section>
  <section class="band peach"><div class="wrap cols"><div><h2>Reminders</h2>${remList()}</div>
  <div><h2>Review readiness</h2><p class="big">${rd.score}%</p><p class="mute small">${rd.n} ${rd.n===1?'win':'wins'} since ${fmt(rd.from)}</p>${meters(rd)}</div></div></section>
+ ${missedBand()}
  <section class="band"><div class="wrap"><div class="row" style="justify-content:space-between"><h2>Recent wins</h2>${es.length?'<a href="#timeline">See all</a>':''}</div>
  ${es.length?`<div class="cards">${es.slice(0,6).map(winCard).join('')}</div>`:`<div class="empty"><h3>Your sheet is empty</h3><p>Type one line above about something that went well this week. Small fixes and favours to the team count.</p></div>`}</div></section>${ms}`;
 }
@@ -510,6 +583,7 @@ function gameHome(){
  <section class="band peach"><div class="wrap cols"><div><h2>Weekly quests</h2><ul class="list">${quests().map(([q,a,b,x])=>`<li class="rem"><p><b>${q}</b><br><span class="small">${a}/${b} · ${x}</span></p><div class="track" style="flex:0 0 120px"><i style="width:${pct(a,b)}%"></i></div></li>`).join('')}</ul>
  <h2 style="margin-top:22px">Messages from the guild</h2>${remList()}</div>
  <div><h2>Season</h2>${d!==null&&d>=0?`<p class="big">${d}</p><p>${d===1?'day':'days'} until the season finale (your review).</p>`:`<p>Set your review date in Camp to start a season.</p>`}<p class="mute small">Readiness ${rd.score}% · ${rd.n} quests since ${fmt(rd.from)}</p>${meters(rd)}</div></div></section>
+ ${missedBand()}
  <section class="band"><div class="wrap"><h2>Badges</h2><div class="badges">${BADGES.map(b=>badge(b,g.c)).join('')}</div></div></section>
  <section class="band surf"><div class="wrap"><div class="row" style="justify-content:space-between"><h2>Recent quests</h2>${es.length?'<a href="#timeline">Quest log</a>':''}</div>${es.length?`<div class="cards">${es.slice(0,6).map(winCard).join('')}</div>`:`<div class="empty" style="background:var(--bg)"><h3>No quests yet</h3><p>Log your first win above to earn the First Blood badge.</p></div>`}
  <p class="mute small" style="margin-top:14px">XP rewards good record-keeping, not how impressive the work sounds: +10 log, +5 within 48 hours, +15 evidence, +10 impact number, +10 STAR, +25 verified kudos, +25 per manager star. Points never appear in write-ups or exports.</p></div></section>`;
@@ -617,10 +691,10 @@ function redactor(){const p=S.profile,words=(p.redact||'').split(',').map(s=>s.t
 function packEntries(list){const R=redactor();return list.map(e=>{const pr=S.projects[e.projectId];return {title:R(e.title),happened:e.happenedOn+(e.happenedEnd?' to '+e.happenedEnd:''),category:e.category||'',skills:e.skills||[],project:pr?R(pr.name):'',what:R(e.desc||''),impact:Object.fromEntries(Object.entries(e.impact||{}).filter(([k,v])=>String(v).trim()).map(([k,v])=>[k,R(v)])),star:starDone(e)||(e.star&&Object.values(e.star).some(Boolean))?Object.fromEntries(Object.entries(e.star).map(([k,v])=>[k,R(v)])):undefined,competencies:e.comps||[],evidence:(e.evidence||[]).map(v=>R(v.kind+': '+v.label)),endorsements:endFor(e.id).map(x=>({from:R(x.name)+(x.role?', '+R(x.role):''),relationship:x.rel,words:R(x.msg),extra_credit_stars:x.stars||0})),evidence_strength:STR[strength(e)]}})}
 function buildPrompt(list){const p=S.profile,R=redactor();
  const sa=liveEnd().filter(x=>!x.entryId&&(x.sentAt||'')>=W.from&&(x.sentAt||'')<=W.to).map(x=>({from:R(x.name)+(x.role?', '+R(x.role):''),words:R(x.msg)}));
- return `You write career documents from a person's own work log.\n\nRules: use only the facts in the log below. Never invent numbers, names, dates or outcomes; if a figure is missing, leave it out rather than guess. Quote endorsements exactly. Keep any "[redacted]" or "[amount]" placeholders as they are. Write in plain, confident British English. Output Markdown only, with no preamble. Never mention points, XP, levels, quests or anything game-like.\n\nTask: ${OUT[W.type][0]}. ${OUT[W.type][1]}\n\nPerson: ${R(p.role||'')}${p.company?' at '+R(p.company):''}. Period: ${W.from} to ${W.to}.\n${W.type==='criteria'||W.type==='raise'?(p.criteria?`\nLevel criteria:\n${R(p.criteria)}\n`:''):''}${W.extra?`\nExtra instructions from the person: ${W.extra}\n`:''}\nWork log (JSON):\n${JSON.stringify(list)}\n${sa.length?`\nStand-alone endorsements:\n${JSON.stringify(sa)}\n`:''}`}
+ return `You write career documents from a person's own work log.\n\nRules: use only the facts in the log below. Never invent numbers, names, dates or outcomes; if a figure is missing, leave it out rather than guess. Quote endorsements exactly. Keep any "[redacted]" or "[amount]" placeholders as they are. Write in plain, confident British English. Output Markdown only, with no preamble. Never mention points, XP, levels, quests or anything game-like.\n\nTask: ${OUT[W.type][0]}. ${OUT[W.type][1]}\n\nPerson: ${R(p.role||'')}${p.company?' at '+R(p.company):''}${fam()?` (works in ${fam().n.toLowerCase()}${p.manages?', manages people':''})`:''}. ${goalText()?'Goal: '+goalText()+'.':''} Period: ${W.from} to ${W.to}.\n${W.type==='criteria'||W.type==='raise'?(p.criteria?`\nLevel criteria:\n${R(p.criteria)}\n`:''):''}${W.extra?`\nExtra instructions from the person: ${W.extra}\n`:''}\nWork log (JSON):\n${JSON.stringify(list)}\n${sa.length?`\nStand-alone endorsements:\n${JSON.stringify(sa)}\n`:''}`}
 function template(list){const L=list,b=s=>s.charAt(0).toUpperCase()+s.slice(1);const imp=e=>{const i=e.impact||{};return [i.hours&&`saving ${i.hours} hours`,i.money&&`worth ${i.money}`,i.people&&`helping ${i.people} people`,i.errors&&`cutting errors by ${i.errors}`,i.customer].filter(Boolean).join(', ')};
  if(W.type==='stories')return L.map(e=>`### ${e.title}\n\n**Situation:** ${e.star?.s||'(add detail)'}\n\n**Task:** ${e.star?.t||'(add detail)'}\n\n**Action:** ${e.star?.a||e.what||'(add detail)'}\n\n**Result:** ${e.star?.r||imp(e)||'(add detail)'}`).join('\n\n');
- if(W.type==='raise'||W.type==='criteria'){const by={};L.forEach(e=>(by[e.category||'Other']=by[e.category||'Other']||[]).push(e));return `## Summary\n\nBetween ${fmt(W.from)} and ${fmt(W.to)} I delivered ${L.length} documented wins across ${Object.keys(by).length} areas.\n\n`+Object.entries(by).map(([c,l])=>`## ${c}\n\n`+l.map(e=>`- ${b(e.title)}${imp(e)?' – '+imp(e):''}`).join('\n')).join('\n\n')+`\n\n## Evidence appendix\n\n`+L.map(e=>`- **${e.title}** (${e.happened}): ${e.evidence.join('; ')||'no evidence attached'}${e.endorsements.map(x=>`\n  - “${x.words}” – ${x.from}`).join('')}`).join('\n')}
+ if(W.type==='raise'||W.type==='criteria'){const by={};L.forEach(e=>(by[e.category||'Other']=by[e.category||'Other']||[]).push(e));const p=S.profile,ask={promo:'I am asking to be considered for promotion. ',raise:'I am asking for a pay review. '}[p.goal]||'';return `## Summary\n\n${ask}${p.role?`As ${/^[aeiou]/i.test(p.role)?'an':'a'} ${p.role}, between`:'Between'} ${fmt(W.from)} and ${fmt(W.to)} I delivered ${L.length} recorded ${L.length===1?'win':'wins'} across ${Object.keys(by).length} ${Object.keys(by).length===1?'area':'areas'}.\n\n`+Object.entries(by).map(([c,l])=>`## ${c}\n\n`+l.map(e=>`- ${b(e.title)}${imp(e)?' – '+imp(e):''}`).join('\n')).join('\n\n')+`\n\n## Evidence appendix\n\n`+L.map(e=>`- **${e.title}** (${e.happened}): ${e.evidence.join('; ')||'no evidence attached'}${e.endorsements.map(x=>`\n  - “${x.words}” – ${x.from}`).join('')}`).join('\n')}
  return L.map(e=>`- ${b(e.title)}${imp(e)?', '+imp(e):''}`).join('\n')}
 async function generate(){const list=packEntries(inRange().filter(e=>W.sel.has(e.id)));if(!list.length){toast('Choose at least one win.');return}
  W.outId=null;
@@ -631,12 +705,42 @@ async function generate(){const list=packEntries(inRange().filter(e=>W.sel.has(e
  W.busy=false;render()}
 function md2html(md){const lines=esc(md).split('\n');let h='',inL=false;for(const l of lines){const m=l.match(/^(#{1,4})\s+(.*)/);const li=l.match(/^\s*[-*]\s+(.*)/);if(li){if(!inL){h+='<ul>';inL=true}h+=`<li>${inl(li[1])}</li>`;continue}if(inL){h+='</ul>';inL=false}if(m)h+=`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`;else if(l.trim())h+=`<p>${inl(l)}</p>`}if(inL)h+='</ul>';return h;function inl(s){return s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>')}}
 
+/* interview */
+let IV=null;
+function startIV(){const p=S.profile;IV={step:0,a:{work:p.work||'',role:p.role||'',manages:p.manages,good:[...(p.good||[])],metrics:[...(p.metrics||[])],goal:p.goal||''}}}
+const IVQ=[
+ {k:'work',q:'What kind of work do you do?',gq:'Choose your class: what kind of work do you do?',h:'This tailors the example wins and prompts.',opts:()=>Object.entries(FAM).map(([k,f])=>[k,f.n+(isGame()?' · '+f.cls:'')])},
+ {k:'manages',q:'Do you manage people?',h:'Managers get prompts about growing and unblocking their team.',opts:()=>[[true,'Yes'],[false,'No']]},
+ {k:'good',q:'What does a good week look like in your job?',h:'Choose up to three.',multi:3,opts:()=>GOOD.map(g=>[g[0],g[1]])},
+ {k:'metrics',q:'Which numbers matter most in your job?',h:'Choose any. After you log a win, the app asks about the first one you pick.',multi:5,opts:()=>METRICS},
+ {k:'goal',q:'What’s your next goal?',h:'Write-ups and reminders lean towards it.',opts:()=>GOALS}
+];
+function about(){if(!IV)startIV();const s=IVQ[IV.step],g=isGame(),v=IV.a[s.k],last=IV.step===IVQ.length-1;
+ const on=x=>s.multi?(v||[]).includes(x):v===x;
+ return `<section class="band hero"><div class="wrap" style="max-width:820px">
+ <p class="small mute" style="margin:0 0 6px">${g?'Create your character':'About your work'} · question ${IV.step+1} of ${IVQ.length}</p>
+ <div class="track" style="margin-bottom:22px" aria-hidden="true"><i style="width:${Math.round(100*(IV.step+1)/IVQ.length)}%"></i></div>
+ <h1>${g&&s.gq?s.gq:s.q}</h1><p class="mute">${s.h}</p>
+ <div class="chips" role="group" aria-label="${esc(s.q)}" style="gap:10px;margin:18px 0">${s.opts().map(([k,l])=>`<button type="button" class="chip" style="min-height:48px;font-size:16px" data-act="ivpick" data-id="${esc(String(k))}" aria-pressed="${on(k)}">${esc(l)}</button>`).join('')}</div>
+ ${s.k==='work'?`<div class="field" style="max-width:420px"><label for="ivRole">Your job title (optional)</label><input id="ivRole" value="${esc(IV.a.role)}" placeholder="e.g. Operations coordinator" autocomplete="organization-title"></div>`:''}
+ <div class="row" style="margin-top:22px;justify-content:space-between"><span class="row">${IV.step?'<button type="button" class="btn ghost" data-act="ivback">Back</button>':''}<button type="button" class="btn" data-act="ivnext">${last?(g?'Begin the adventure':'Finish'):'Next'}</button></span><button type="button" class="link" data-act="ivskip">${S.profile.onboarded?'Cancel':'Skip for now'}</button></div>
+ <p class="mute small" style="margin-top:22px">Your answers stay on this device. Change them any time in Settings.</p></div></section>`}
+function ivPick(id){const s=IVQ[IV.step];const val=s.k==='manages'?id==='true':id;
+ if(s.multi){const a=IV.a[s.k]||[];const i=a.indexOf(val);if(i>=0)a.splice(i,1);else if(a.length<s.multi)a.push(val);else{toast(`Choose up to ${s.multi}.`);return}IV.a[s.k]=a}
+ else IV.a[s.k]=IV.a[s.k]===val&&s.k!=='manages'?'':val;
+ render()}
+function ivFinish(){const a=IV.a,p=S.profile;const first=!p.onboarded;
+ putProfile({...p,work:a.work||'other',role:(a.role||'').trim()||p.role||'',manages:!!a.manages,good:a.good,metrics:a.metrics,goal:a.goal,onboarded:true});
+ if(a.goal==='job')W.type='resume';else if(a.goal==='promo'||a.goal==='raise')W.type='raise';else if(a.goal==='review')W.type='self';
+ IV=null;location.hash='home';toast(first?T('All set. Your examples and prompts now fit your work.','Your character is ready!'):'Answers saved.')}
+
 /* settings */
 function setup(){const p=S.profile;
  return `<section class="band"><div class="wrap"><h1>${isGame()?'Camp':'Settings'}</h1><form id="setForm" class="cols" novalidate>
  <div class="card"><h2>You</h2><div class="grid2"><div class="field"><label for="sName">Name</label><input id="sName" value="${esc(p.name)}" autocomplete="name"></div><div class="field"><label for="sRole">Role</label><input id="sRole" value="${esc(p.role)}"></div><div class="field"><label for="sCo">Company</label><input id="sCo" value="${esc(p.company)}"></div></div>
  <div class="grid2"><div class="field"><label for="sLast">Last review</label><input type="date" id="sLast" value="${esc(p.lastReview)}"></div><div class="field"><label for="sNext">Next review</label><input type="date" id="sNext" value="${esc(p.nextReview)}"></div></div>
- <h2>Look</h2><div class="field"><label for="sMode">Mode</label><select id="sMode">${opt('pro','Professional',p.mode||'pro')}${opt('game','Game (RPG)',p.mode||'pro')}</select></div>
+ <h2>About your work</h2>${p.onboarded?`<p>${esc(fam()?.n||'')}${p.manages?' · manages people':''}${goalText()?' · '+esc(goalText().toLowerCase()):''}${(p.metrics||[]).length?`<br><span class="small mute">Numbers that matter: ${esc(p.metrics.map(k=>METRICS.find(m=>m[0]===k)?.[1]).filter(Boolean).join(', ').toLowerCase())}</span>`:''}</p>`:'<p class="mute">Answer 5 quick questions so the app can suggest wins that fit your job.</p>'}<button type="button" class="btn soft" data-act="about">${p.onboarded?'Redo the questions':'Answer the questions'}</button>
+ <h2 style="margin-top:18px">Look</h2><div class="field"><label for="sMode">Mode</label><select id="sMode">${opt('pro','Professional',p.mode||'pro')}${opt('game','Game (RPG)',p.mode||'pro')}</select></div>
  <label class="check"><input type="checkbox" id="sSafe" ${p.officeSafe?'checked':''}> Office-safe: keep game mechanics, tone down the visuals</label>
  <label class="check"><input type="checkbox" id="sBadges" ${p.proBadges?'checked':''}> Show milestones in Professional mode</label>
  <h2 style="margin-top:14px">Reminders</h2><label class="check"><input type="checkbox" id="sRem" ${p.remind===false?'':'checked'}> Show reminders on the home screen</label>
@@ -687,16 +791,19 @@ let F=null,evWarned=false;
 function fillSelects(){$('#fCat').innerHTML=opt('','Choose…','')+CATS.map(c=>opt(c,c,'')).join('');$('#fProj').innerHTML=opt('','None','')+Object.values(S.projects).map(p=>opt(p.id,p.name,'')).join('')}
 function openEntry(id,preset={}){
  const e=id?S.entries[id]:null;fillSelects();F={id:e?.id||null,evidence:clone(e?.evidence||[])};evWarned=false;
- $('#entryHead').textContent=e?T('Edit win','Edit quest'):T('New win','New quest');
+ $('#entryHead').textContent=e?T('Edit win','Edit quest'):preset.q||T('New win','New quest');
+ $('#fTitle').placeholder=preset.placeholder?'e.g. '+preset.placeholder:(fam()||FAM.other).ex[dayN()%(fam()||FAM.other).ex.length];
  const v=(s,x)=>$(s).value=x??'';
  v('#fTitle',preset.title??e?.title);v('#fHappened',preset.date||e?.happenedOn||today());v('#fHappenedEnd',e?.happenedEnd);$('#fHappened').max=today();
- v('#fDesc',e?.desc);v('#fCat',e?.category);v('#fProj',e?.projectId);v('#fSkills',(e?.skills||[]).join(', '));v('#fVis',e?.visibility||'private');
+ v('#fDesc',e?.desc);v('#fCat',e?.category||preset.cat);v('#fProj',e?.projectId);v('#fSkills',(e?.skills||[]).join(', '));v('#fVis',e?.visibility||'private');
  const i=e?.impact||{};v('#fHours',i.hours);v('#fMoney',i.money);v('#fPeople',i.people);v('#fErrors',i.errors);v('#fCust',i.customer);
  const st=e?.star||{};v('#fS',st.s);v('#fT',st.t);v('#fA',st.a);v('#fR',st.r);
  $('#fComps').innerHTML=COMPS.map((c,k)=>`<label class="check" style="min-height:36px"><input type="checkbox" id="comp-${k}" value="${esc(c)}" ${(e?.comps||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('');
  $('#fLogged').textContent=e?`Logged on ${fmtTs(e.loggedOn)}. This date is locked.${(e.history||[]).length?` Edited ${e.history.length} ${e.history.length===1?'time':'times'}.`:''}`:'The “logged on” time is recorded for you when you save, and can’t be changed.';
  $('#moreDetails').open=!!(e||preset.open);$('#aiBox').innerHTML='';$('#evWarn').innerHTML='';$('#evText').value='';$('#evFile').value='';
  $('#tidyBtn').hidden=$('#starBtn').hidden=!SAMPLE;$('#micBtn').hidden=!DICT;
+ {const have=new Set((e?.skills||[]).map(s=>s.toLowerCase()));const sug=[...new Set([...allSkills(),...(fam()?.sk||[])])].filter(s=>!have.has(s.toLowerCase())).slice(0,8);
+  $('#skillSug').innerHTML=sug.length?`<span class="small mute" style="align-self:center">Suggestions:</span>`+sug.map(s=>`<button type="button" class="chip" style="min-height:36px;font-size:14px" data-act="addskill" data-id="${esc(s)}">+ ${esc(s)}</button>`).join(''):''}
  renderEv();evKind();$('#dlgEntry').showModal();if(!e)$('#fTitle').focus();
 }
 function renderEv(){$('#evList').innerHTML=F.evidence.length?F.evidence.map((v,k)=>`<div class="ev"><span><b>${esc(v.kind)}</b> · ${evLink({...v,text:''})} <span class="locked">· captured ${fmtTs(v.capturedAt)}</span></span><button type="button" class="link" data-evdel="${k}">Remove</button></div>`).join(''):'<p class="mute small">No evidence yet. Entries with proof carry much more weight.</p>'}
@@ -752,7 +859,9 @@ $('#starBtn').addEventListener('click',async()=>{const b=$('#starBtn');b.disable
 
 /* impact nudge */
 function nudge(e){const n=$('#nudge');const c=e.category;
- const [q,k,ph]=c==='Customer'?['What was the customer result?','customer','e.g. renewed for 2 years']:(c==='Helping the team'||c==='Mentoring'||c==='Leadership')?['Roughly how many people did this help?','people','e.g. 12']:['Roughly how many hours did this save?','hours','e.g. 3 a week'];
+ const QS={hours:['Roughly how many hours did this save?','e.g. 3 a week'],money:['Roughly how much money did this save or bring in?','e.g. £5,000 a year'],people:['Roughly how many people did this help?','e.g. 12'],errors:['How much did this cut mistakes or rework?','e.g. half as many errors'],customer:['What was the result for the customer?','e.g. renewed for 2 years']};
+ const byCat=c==='Customer'?'customer':(c==='Helping the team'||c==='Mentoring'||c==='Leadership')?'people':'hours';
+ const mine=S.profile.metrics||[];const k=mine.length?(mine.includes(byCat)?byCat:mine[0]):byCat;const [q,ph]=QS[k];
  n.innerHTML=`<h3 id="nudgeQ">${q}</h3><p class="small">${T('Wins with a number carry more weight.','+10 XP for an impact number.')}</p><form id="nForm" class="row"><input id="nVal" placeholder="${ph}" style="flex:1 1 150px" aria-labelledby="nudgeQ"><button class="btn sm">Add</button><button type="button" class="link" id="nSkip">Skip</button></form>`;
  n.style.display='block';$('#nVal').focus();
  $('#nSkip').onclick=()=>n.style.display='none';
@@ -820,6 +929,14 @@ document.addEventListener('click',ev=>{
  const go=h=>{location.hash=h};
  switch(a){
   case 'new':ev.preventDefault();openEntry(null);break;
+  case 'prompt':{const x=myPrompts()[+id];if(x)openEntry(null,{q:x[0],placeholder:x[1],cat:x[2]});break}
+  case 'about':startIV();go('about');scrollTo(0,0);break;
+  case 'aboutlater':putProfile({...S.profile,skippedAbout:true});break;
+  case 'ivpick':ivPick(id);break;
+  case 'ivback':IV.step--;render();scrollTo(0,0);break;
+  case 'ivnext':{const r=$('#ivRole');if(r)IV.a.role=r.value;if(IV.step===IVQ.length-1)ivFinish();else{IV.step++;render();scrollTo(0,0)}break}
+  case 'ivskip':{const was=S.profile.onboarded;IV=null;if(was)go('setup');else{putProfile({...S.profile,skippedAbout:true});if(location.hash&&location.hash!=='#home')go('home')}break}
+  case 'addskill':{const f=$('#fSkills');const cur=f.value.split(',').map(s=>s.trim()).filter(Boolean);if(!cur.includes(id)){cur.push(id);f.value=cur.join(', ')}b.remove();break}
   case 'view':viewEntry(id);break;
   case 'openfile':openFile(id);break;
   case 'edit':$('#dlgView').close();openEntry(id);break;
