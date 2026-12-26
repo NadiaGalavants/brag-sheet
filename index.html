@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brag Sheet</title>
+<meta name="description" content="A personal work-wins tracker: log achievements with dates, evidence and impact, and turn them into resume bullets, raise cases and interview stories.">
+<meta name="theme-color" content="#0231BD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brag Sheet">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF4B0,#0b1446);--surf:light-dark(#FFFCEA,#15215f);--peach:light-dark(#FFC9B0,#5e3427);--pink:light-dark(#E8B7B7,#4f2840);
+--ink:light-dark(#14163a,#FFF4B0);--mute:light-dark(#57526e,#cfc8ea);--acc:light-dark(#0231BD,#FFC9B0);--onacc:light-dark(#ffffff,#0b1446);
+--line:light-dark(#14163a22,#fff4b02e);--good:light-dark(#0231BD,#FFF4B0);--warn:light-dark(#8a2b12,#ffb39a);
+--tf:'Outfit',system-ui,sans-serif;--bf:'Inter',system-ui,sans-serif;--r:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--bf);overflow-x:clip}
+html{scroll-padding-top:110px}
+h1,h2,h3{font-family:var(--tf);line-height:1.05;margin:0 0 .4em;color:var(--ink)}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(22px,3vw,28px);font-weight:700}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 .8em}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.band.peach{background:var(--peach)}.band.pink{background:var(--pink)}.band.surf{background:var(--surf)}
+.mute{color:var(--mute)}.small{font-size:14px}
+pre,.scroll{overflow-x:auto}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{height:36px;display:flex;align-items:center;gap:10px;padding:0 max(4vw,16px);font-size:14px;--claude-height:28px;--claude-font-family:var(--bf)}
+.brand{font-family:var(--tf);font-weight:800;font-size:17px;color:var(--acc);margin-right:auto;display:flex;align-items:center;gap:8px}
+.brand svg{width:20px;height:20px}
+.bar a.mini{display:inline-flex;align-items:center;text-decoration:none}
+.bar .mini{height:28px;border:0;border-radius:999px;padding:0 12px;background:var(--surf);color:var(--ink);font:600 14px var(--bf);cursor:pointer}
+nav.tabs{display:flex;gap:4px;padding:4px max(4vw,16px) 8px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:10px 14px;border-radius:999px;font-size:15px}
+nav.tabs a[aria-current=page]{background:var(--acc);color:var(--onacc)}
+nav.tabs .plus{margin-left:auto;background:var(--peach);}
+
+/* controls */
+button,.btn{font:600 16px var(--bf);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--acc);color:var(--onacc);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.btn.soft{background:var(--surf);color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;color:var(--acc);padding:6px 2px;font:600 15px var(--bf);cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:36px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:16px var(--bf);color:var(--ink);background:var(--surf);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{font-weight:600;font-size:15px;display:block;margin:0 0 4px}
+.field{margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:0;border-radius:999px;padding:0 14px;min-height:40px;background:var(--surf);color:var(--ink);font:600 15px var(--bf);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.check{display:flex;gap:8px;align-items:center;font-weight:500;min-height:40px}
+.check input{width:22px;height:22px;min-height:0}
+
+/* cards */
+.card{background:var(--surf);border-radius:var(--r);padding:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.win{cursor:pointer;display:flex;flex-direction:column;gap:6px;border:0;text-align:left;color:var(--ink);font:inherit;width:100%}
+.win h3{margin:0;font-size:17px}
+.meta{display:flex;gap:6px 10px;flex-wrap:wrap;font-size:14px;color:var(--mute);align-items:center}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:600;color:var(--ink)}
+.str{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.str i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.str.none{background:var(--pink);color:light-dark(#6b1f2a,#ffd9d9)}
+.str.self{background:var(--peach);color:light-dark(#6b2f12,#ffe1d3)}
+.str.documented{background:light-dark(#dfe6ff,#24357e);color:var(--acc)}
+.str.verified{background:var(--acc);color:var(--onacc)}
+
+/* hero */
+.hero{background:var(--bg)}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:stretch}
+@media(max-width:820px){.heroGrid{grid-template-columns:minmax(0,1fr)}}
+.qcap{background:var(--acc);color:var(--onacc);border-radius:24px;padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:14px}
+.qcap label{color:var(--onacc);font-family:var(--tf);font-size:clamp(22px,3vw,30px);font-weight:700}
+.qcap input#qTitle{font-size:18px;min-height:56px;background:var(--onacc);color:var(--acc);border:0}
+.qcap input#qTitle::placeholder{color:light-dark(#0231bd99,#0b144699)}
+.qcap .chip{background:light-dark(#ffffff26,#0b144626);color:var(--onacc)}
+.qcap .chip[aria-pressed=true]{background:var(--onacc);color:var(--acc)}
+.qcap input[type=date]{width:auto;min-height:40px;background:light-dark(#ffffff26,#0b144626);color:var(--onacc);border:0;color-scheme:dark}
+:root[data-theme=dark] .qcap input[type=date]{color-scheme:light}
+.qcap .btn{background:var(--onacc);color:var(--acc)}
+.qcap .btn.ghost{background:transparent;color:var(--onacc);box-shadow:inset 0 0 0 2px var(--onacc)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.stat{border-radius:24px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;min-height:130px}
+.stat b{font-family:var(--tf);font-size:clamp(40px,6vw,60px);line-height:1;font-weight:800}
+.stat span{font-weight:600}
+.stat.peach{background:var(--peach)}.stat.pink{background:var(--pink)}.stat.surf{background:var(--surf)}
+.stat.wide{grid-column:1/-1}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(16px,3vw,32px)}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rem{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--surf);border-radius:14px;padding:12px 14px;flex-wrap:wrap}
+.rem p{margin:0;flex:1 1 200px}
+.meter{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin-bottom:10px;font-size:15px}
+.track{height:12px;background:var(--surf);border-radius:999px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--acc);border-radius:999px}
+.big{font-family:var(--tf);font-weight:800;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--acc)}
+.empty{background:var(--surf);border-radius:var(--r);padding:28px;text-align:center}
+.empty p{max-width:46ch;margin:0 auto 14px}
+
+/* filters */
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
+@media(max-width:820px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters .q{grid-column:1/-1}}
+.month{margin:22px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.month h2{margin:0}
+
+/* dialogs */
+dialog{border:0;border-radius:22px;padding:0;background:var(--bg);color:var(--ink);width:min(720px,calc(100vw - 20px));max-height:calc(100dvh - 20px)}
+dialog::backdrop{background:#0b144699}
+.dlg{padding:clamp(16px,3vw,28px);overflow:auto;max-height:calc(100dvh - 20px)}
+.dlgHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.dlgHead h2{margin:0}
+.x{border:0;background:var(--surf);color:var(--ink);width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;flex:none}
+details.more{background:var(--surf);border-radius:14px;padding:4px 14px;margin:10px 0}
+details.more>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.ev{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--surf);border-radius:12px;padding:8px 12px;margin-bottom:6px;font-size:15px;flex-wrap:wrap}
+.ev span{overflow-wrap:anywhere;flex:1 1 180px}
+.warn{background:var(--pink);border-radius:12px;padding:10px 12px;font-size:15px;margin:8px 0}
+.ai{background:var(--peach);border-radius:14px;padding:14px;margin:10px 0}
+.locked{font-size:14px;color:var(--mute)}
+.quote{background:var(--surf);border-radius:14px;padding:14px 16px;font-size:17px}
+.quote footer{font-size:14px;color:var(--mute);margin-top:6px}
+.stars{color:light-dark(#b8860b,#ffd54a);letter-spacing:2px}
+
+#toast{position:fixed;left:50%;top:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;display:none;gap:12px;align-items:center;z-index:60;max-width:calc(100vw - 24px);font-weight:600}
+#toast button{background:none;border:0;color:var(--bg);text-decoration:underline;font:700 15px var(--bf);cursor:pointer;min-height:36px}
+#nudge{position:fixed;right:16px;bottom:16px;width:min(380px,calc(100vw - 32px));background:var(--peach);color:var(--ink);border-radius:20px;padding:16px;z-index:55;display:none;box-shadow:0 10px 30px #0b144640}
+
+.out{min-height:340px;font:15px/1.6 var(--bf)}
+.tabsmall{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+
+/* game avatar + bits */
+.charCard{background:var(--acc);color:var(--onacc);border-radius:24px;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:20px;align-items:center}
+.charCard h1,.charCard h2,.charCard h3{color:var(--onacc)}
+.charCard svg.av{width:100%;height:auto;image-rendering:pixelated;background:light-dark(#ffffff1f,#0b14461f);border-radius:14px;padding:8px}
+@media(max-width:480px){.charCard{grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px}}
+.xp{height:18px;background:light-dark(#ffffff33,#0b144633);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.xp i{display:block;height:100%;background:var(--bg)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.badge{background:var(--surf);border-radius:16px;padding:12px;text-align:center;font-size:14px}
+.badge svg{width:46px;height:46px;display:block;margin:0 auto 6px}
+.badge.off{opacity:.45}
+.badge b{display:block;font-size:15px}
+.boss{display:flex;flex-direction:column;gap:8px}
+.hp{height:16px;background:var(--pink);border-radius:999px;overflow:hidden}
+.hp i{display:block;height:100%;background:light-dark(#c0392b,#ff8a7a)}
+.lvl{display:inline-flex;gap:3px}.lvl i{width:10px;height:10px;border-radius:2px;background:var(--line)}.lvl i.on{background:var(--acc)}
+
+.card,.stat,.qcap,.charCard,.badge,.rem,.empty,.quote,.ev,details.more,.ai,.warn{box-shadow:0 1px 2px light-dark(#14163a14,#00000066),0 8px 22px light-dark(#14163a24,#00000080)}
+dialog{box-shadow:0 20px 60px #0b144666}
+body.game:not(.safe){--tf:'Pixelify Sans',var(--bf);--r:6px}
+body.game:not(.safe) .card,body.game:not(.safe) .stat,body.game:not(.safe) .qcap,body.game:not(.safe) .charCard,body.game:not(.safe) .badge,body.game:not(.safe) .rem{border-radius:6px;box-shadow:4px 4px 0 var(--ink)}
+body.game:not(.safe) .btn{border-radius:6px}
+body.game:not(.safe) h1{letter-spacing:.5px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+#lvlup{position:fixed;inset:0;display:none;place-items:center;z-index:70;pointer-events:none}
+#lvlup div{background:var(--acc);color:var(--onacc);font:700 clamp(30px,6vw,54px) 'Pixelify Sans',var(--tf);padding:24px 36px;border-radius:8px;box-shadow:6px 6px 0 var(--ink);animation:pop .6s ease-out}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <span class="brand"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 14.6 4.6 17.5l1.2-6L1.3 7.3l6.1-.7z" fill="currentColor"/></svg>Brag Sheet</span>
+    <button class="mini" id="modeBtn" type="button">Game mode</button>
+    <a class="mini" id="fbLink" href="https://github.com/NadiaGalavants/brag-sheet/issues/new" target="_blank" rel="noopener">Feedback</a>
+  </div>
+  <nav class="tabs" id="nav" aria-label="Sections"></nav>
+</header>
+
+<main id="main"><section class="band"><div class="wrap"><p class="mute">Opening your brag sheet…</p></div></section></main>
+
+<dialog id="dlgEntry" aria-labelledby="entryHead">
+ <form class="dlg" id="entryForm" novalidate>
+  <div class="dlgHead"><h2 id="entryHead">New win</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div class="field"><label for="fTitle">What did you do?</label><input id="fTitle" required placeholder="Automated the weekly sales report" autocomplete="off"></div>
+  <div class="grid2">
+    <div class="field"><label for="fHappened">Happened on</label><input type="date" id="fHappened"></div>
+    <div class="field"><label for="fHappenedEnd">Until (for projects, optional)</label><input type="date" id="fHappenedEnd"></div>
+  </div>
+  <p class="locked" id="fLogged"></p>
+  <details class="more" id="moreDetails"><summary>Details, impact and evidence</summary>
+   <div class="field"><label for="fDesc">What I did</label>
+     <textarea id="fDesc" placeholder="Rough notes are fine. Claude can tidy them up."></textarea>
+     <div class="row" style="margin-top:6px"><button type="button" class="btn soft sm" id="micBtn" hidden>Speak a note</button><button type="button" class="btn soft sm" id="tidyBtn" hidden>Tidy up with Claude</button></div>
+     <div id="aiBox"></div>
+   </div>
+   <div class="grid2">
+    <div class="field"><label for="fCat">Category</label><select id="fCat"></select></div>
+    <div class="field"><label for="fProj">Project</label><select id="fProj"></select></div>
+   </div>
+   <div class="field"><label for="fSkills">Skills (comma separated)</label><input id="fSkills" placeholder="SQL, stakeholder management" autocomplete="off"></div>
+   <h3>Impact</h3>
+   <div class="grid2">
+    <div class="field"><label for="fHours">Hours saved</label><input id="fHours" inputmode="decimal" placeholder="e.g. 4 a week"></div>
+    <div class="field"><label for="fMoney">Money saved or earned</label><input id="fMoney" placeholder="e.g. £12,000 a year"></div>
+    <div class="field"><label for="fPeople">People helped</label><input id="fPeople" inputmode="numeric" placeholder="e.g. 30"></div>
+    <div class="field"><label for="fErrors">Errors reduced</label><input id="fErrors" placeholder="e.g. 40% fewer"></div>
+   </div>
+   <div class="field"><label for="fCust">Customer result</label><input id="fCust" placeholder="e.g. renewed a 2-year contract"></div>
+   <h3>Evidence</h3>
+   <div id="evList"></div>
+   <div class="grid2">
+    <div class="field"><label for="evKind">Type</label><select id="evKind"><option value="link">Link</option><option value="file">File or screenshot</option><option value="message">Chat message</option><option value="email">Email text</option><option value="metric">Metric</option></select></div>
+    <div class="field" id="evTextWrap"><label for="evText" id="evTextLbl">Link (https://…)</label><input id="evText" autocomplete="off"></div>
+    <div class="field" id="evFileWrap" hidden><label for="evFile">File</label><input type="file" id="evFile"></div>
+   </div>
+   <div id="evWarn"></div>
+   <button type="button" class="btn soft sm" id="evAdd">Add evidence</button>
+   <h3 style="margin-top:18px">STAR story (for interviews)</h3>
+   <div class="field"><label for="fS">Situation</label><textarea id="fS" rows="2"></textarea></div>
+   <div class="field"><label for="fT">Task</label><textarea id="fT" rows="2"></textarea></div>
+   <div class="field"><label for="fA">Action</label><textarea id="fA" rows="2"></textarea></div>
+   <div class="field"><label for="fR">Result</label><textarea id="fR" rows="2"></textarea></div>
+   <button type="button" class="btn soft sm" id="starBtn" hidden>Draft STAR with Claude</button>
+   <div class="field" style="margin-top:12px"><label>Competencies</label><div class="chips" id="fComps"></div></div>
+   <div class="field"><label for="fVis">Visibility</label><select id="fVis"><option value="private">Private</option><option value="manager">Shareable with my manager</option></select></div>
+  </details>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn" id="saveEntry">Save win</button></div>
+ </form>
+</dialog>
+
+<dialog id="dlgView" aria-labelledby="viewHead"><div class="dlg" id="viewBody"></div></dialog>
+
+<dialog id="dlgEnd" aria-labelledby="endHead">
+ <form class="dlg" id="endForm" novalidate>
+  <div class="dlgHead"><h2 id="endHead">Record kudos you received</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <p class="mute small">For praise that came by email, chat or in a meeting. Its words are locked once saved. Kudos sent through this page by a signed-in colleague count as verified; these count as documented.</p>
+  <div class="grid2">
+   <div class="field"><label for="eName">From</label><input id="eName" autocomplete="off"></div>
+   <div class="field"><label for="eRole">Their role</label><input id="eRole" autocomplete="off"></div>
+   <div class="field"><label for="eRel">Relationship</label><select id="eRel"><option value="manager">Manager</option><option value="peer">Peer</option><option value="client">Client (external)</option><option value="other">Other</option></select></div>
+   <div class="field"><label for="eDate">Date sent</label><input type="date" id="eDate"></div>
+  </div>
+  <div class="field"><label for="eMsg">Their words</label><textarea id="eMsg"></textarea></div>
+  <div class="grid2">
+   <div class="field"><label for="eEntry">Linked win</label><select id="eEntry"></select></div>
+   <div class="field"><label for="eStars">Extra credit (managers)</label><select id="eStars"><option value="0">None</option><option value="1">1 star</option><option value="2">2 stars</option><option value="3">3 stars</option></select></div>
+  </div>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save kudos</button></div>
+ </form>
+</dialog>
+
+<dialog id="dlgProj" aria-labelledby="projHead">
+ <form class="dlg" id="projForm" novalidate>
+  <div class="dlgHead"><h2 id="projHead">Project</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div class="field"><label for="pName">Name</label><input id="pName" autocomplete="off"></div>
+  <div class="grid2">
+   <div class="field"><label for="pStart">Start</label><input type="date" id="pStart"></div>
+   <div class="field"><label for="pEnd">End</label><input type="date" id="pEnd"></div>
+  </div>
+  <div class="field"><label for="pGoal">Goal</label><input id="pGoal" autocomplete="off"></div>
+  <div class="field"><label for="pMiles">Milestones, one per line</label><textarea id="pMiles" placeholder="Kick-off&#10;First release&#10;Launch"></textarea></div>
+  <div class="field"><label for="pResult">Results and numbers</label><textarea id="pResult" rows="2"></textarea></div>
+  <label class="check"><input type="checkbox" id="pDone"> Finished</label>
+  <div class="row" style="justify-content:space-between;margin-top:10px"><button type="button" class="link" id="pDel">Delete project</button><span class="row"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></span></div>
+ </form>
+</dialog>
+
+<dialog id="dlgConfirm" aria-labelledby="cfHead"><div class="dlg"><h2 id="cfHead">Are you sure?</h2><p id="cfText"></p><div id="cfExtra"></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn" id="cfOk">Confirm</button></div></div></dialog>
+
+<div id="nudge" role="dialog" aria-labelledby="nudgeQ"></div>
+<div id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAct" hidden>Undo</button></div>
+<div id="lvlup" aria-hidden="true"><div>Level up!</div></div>
+
+<script>
+{
+const ART_URL='https://claude.ai/artifact/6e99Ln5MZf5ESQfY2bqWvk';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ld=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ld(new Date());
+const pd=s=>new Date(s+'T00:00');
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ld(d)};
+const diffDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const fmt=s=>s?pd(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
+const fmtTs=iso=>iso?new Date(iso).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const tsDay=iso=>ld(new Date(iso));
+const wk=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return ld(d)};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const okUrl=u=>/^https:\/\//i.test(u||'')||/^\/_blob\//.test(u||'');
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+
+const CATS=['Delivery','Process improvement','Helping the team','Mentoring','Leadership','Customer','Learning','Recognition'];
+const CLASS={'Delivery':'Ranger','Process improvement':'Artificer','Helping the team':'Cleric','Mentoring':'Sage','Leadership':'Paladin','Customer':'Bard','Learning':'Scholar','Recognition':'Champion'};
+const COMPS=['Leadership','Conflict','Failure','Influence','Teamwork','Problem solving','Initiative','Customer focus','Communication','Learning'];
+const STR={none:'No evidence',self:'Self-reported',documented:'Documented',verified:'Verified'};
+const CONF=/confiden|internal only|financ|salary|payroll|nda|secret|restricted|client list|private/i;
+const NAV=[['home','Home','Character'],['timeline','Timeline','Quest log'],['skills','Skills','Skill tree'],['projects','Projects','Campaigns'],['kudos','Recognition','Party buffs'],['stories','Stories','Tales'],['writeups','Write-ups','Scribe'],['setup','Settings','Camp']];
+const OUT={
+ resume:['Resume bullets','For each win, write 2 to 3 alternative resume bullets in the form "Action verb + what + measurable result". Group them under the win title as a level-3 heading.'],
+ raise:['Raise or promotion case','Write a one-page case: a short summary paragraph, then 3 to 5 themes (use the level criteria as the themes if given) with the strongest evidence under each. Then a section "Evidence appendix" listing each win with its date, the evidence held and any endorsements, quoted exactly.'],
+ self:['Self-review','Draft answers to these review questions, each as a level-3 heading: "What was your biggest impact?", "What are you most proud of?", "How did you help others?", "Where did you grow?", "What are your growth areas?", "What will you focus on next?". First person, plain and specific.'],
+ stories:['Interview story bank','Turn the wins into STAR stories (Situation, Task, Action, Result). File them under competency headings such as Leadership, Conflict, Failure, Influence, Teamwork and Problem solving; a story may appear under more than one. Use the STAR details given; where a part is missing, keep to the facts and write "(add detail)".'],
+ linkedin:['LinkedIn update','Write a short "About" paragraph (2 to 3 sentences) and an "Experience" section of 3 to 5 bullets. Professional, no hashtags, no emoji.'],
+ recap:['Weekly or monthly recap','Write a short recap to send to a manager: a one-line summary, then bullets of the wins with their impact, then a "Help needed" line only if the notes mention blockers.'],
+ criteria:['Level criteria coverage','Map the wins to each level criterion given. For each criterion as a level-3 heading: the wins that support it, how strong their evidence is, and a clear note if it lacks evidence. End with a short list of the criteria with the weakest evidence and what kind of win would fill each gap.']
+};
+
+const S={entries:{},projects:{},endorse:{},outputs:{},profile:{},inbox:[],mine:null,pub:null};
+const COLS=['entries','projects','endorse','outputs'];
+let DB=null,USER=null,UID=null,ASSETS=null,SAMPLE=null,DL=null,DICT=null,OWNER=true,store='loading',stale=false,pending=false,lastLvl=null;
+const refs={};
+const main=$('#main');
+const isGame=()=>S.profile.mode==='game';
+const T=(p,g)=>isGame()?g:p;
+const ents=()=>Object.values(S.entries).sort((a,b)=>(b.happenedOn||'').localeCompare(a.happenedOn||'')||(b.loggedOn||'').localeCompare(a.loggedOn||''));
+
+/* ---------- storage ---------- */
+const LK='bragsheet-v1';
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({entries:S.entries,projects:S.projects,endorse:S.endorse,outputs:S.outputs,profile:S.profile}))}catch(e){toast('Could not save on this device. Your browser storage may be full or blocked (private browsing).')}}
+const IDB={d:null,open(){return this.d||(this.d=new Promise((res,rej)=>{const r=indexedDB.open('bragsheet-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ async tx(mode,fn){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>res(q?.result);t.onerror=()=>rej(t.error)})},
+ put(k,v){return this.tx('readwrite',s=>s.put(v,k))},get(k){return this.tx('readonly',s=>s.get(k))},del(k){return this.tx('readwrite',s=>s.delete(k))}};
+function localCaps(){
+ if(window.indexedDB)ASSETS={upload:async f=>{if(f.size>15e6)throw {code:'unsupported_type',message:'That file is over 15 MB. Attach a smaller one or a link instead.'};const id=nid();await IDB.put(id,f);return {id,url:'local:'+id}},delete:id=>IDB.del(id)};
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(SR){let rec=null,fin=null,st=null;DICT={start(){rec=new SR();rec.lang=navigator.language||'en-GB';rec.continuous=true;rec.interimResults=false;rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)fin&&fin({text:e.results[i][0].transcript.trim()})};rec.onend=rec.onerror=()=>st&&st({state:'idle'});rec.start();st&&st({state:'listening'});return Promise.resolve()},stop(){rec&&rec.stop();return Promise.resolve()},onFinal(f){fin=f},onState(f){st=f}};setupDict()}
+ navigator.storage?.persist?.().catch(()=>{});
+ DL={save:async({filename,data})=>{const type=/\.json$/.test(filename)?'application/json':/\.html$/.test(filename)?'text/html':'text/markdown';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return {status:'saved'}}};
+}
+async function openFile(id){try{const b=await IDB.get(id);if(!b){toast('That file isn’t on this device.');return}const u=URL.createObjectURL(b);const w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.download=b.name||'evidence';a.click()}setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){toast('Could not open the file.')}}
+const evLink=v=>v.url&&v.url.startsWith('local:')?`<button type="button" class="link" data-act="openfile" data-id="${esc(v.assetId)}">${esc(v.label)}</button>`:okUrl(v.url)?`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.label)}</a>`:esc(v.text||v.label);
+function startLocal(){store='local';localCaps();try{const d=JSON.parse(localStorage.getItem(LK)||'{}');COLS.forEach(c=>S[c]=d[c]||{});S.profile=d.profile||{}}catch(e){}render()}
+async function put(col,o){S[col][o.id]=o;render();if(store==='db'){try{await refs[col].doc(o.id).set(clone(o))}catch(e){toast(e.code==='quota_exceeded'?'Your sheet is full. Delete some items to save new ones.':'Could not save. Try again.')}}else saveLocal()}
+async function del(col,id){delete S[col][id];render();if(store==='db'){try{await refs[col].doc(id).delete()}catch(e){toast('Could not delete. Try again.')}}else saveLocal()}
+async function putProfile(p){S.profile=p;applyMode();render();if(store==='db'){try{await refs.profile.set(clone(p))}catch(e){toast('Could not save settings.')}if(OWNER)DB.doc('public/owner').set({name:p.name||''}).catch(()=>{})}else saveLocal()}
+
+async function boot(){
+ applyMode();render();
+ const C=window.claude;
+ if(!C||!C.use){startLocal();return}
+ const slow=setTimeout(()=>{stale=true;render()},10000);
+ const [db,user]=await Promise.all([C.use('db'),C.use('user')]);
+ USER=user;
+ try{OWNER=user?((await user.isOwner())??true):true}catch(e){OWNER=true}
+ UID=user?await user.id():null;
+ if(!db||!UID){clearTimeout(slow);startLocal();return}
+ DB=db;store='db';
+ C.use('assets').then(a=>{ASSETS=a;render()});
+ if(!OWNER){clearTimeout(slow);startSender();return}
+ C.use('sample').then(s=>{SAMPLE=s;render()});
+ C.use('downloads').then(d=>{DL=d;render()});
+ C.use('dictation').then(d=>{DICT=d;setupDict()});
+ const base=db.doc(`data/users/${UID}/profile`);
+ refs.profile=base;COLS.forEach(c=>refs[c]=base.collection(c));
+ const ready=new Set();
+ const mark=(k,s)=>{if(!s.metadata.fromCache)ready.add(k);if(ready.size===COLS.length+1){clearTimeout(slow);stale=false}render()};
+ const fail=()=>{clearTimeout(slow);stale=true;render()};
+ base.onSnapshot(s=>{S.profile=s.exists?{...s.data()}:{};applyMode();mark('profile',s)},fail);
+ COLS.forEach(c=>refs[c].onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]={...d.data()});S[c]=m;mark(c,q)},fail));
+ db.collection('kudos').onSnapshot(q=>{S.inbox=q.docs.map(d=>({uid:d.id,...d.data()}));render()},()=>{});
+}
+
+/* ---------- derived ---------- */
+const hasNum=e=>{const i=e.impact||{};return ['hours','money','people','errors'].some(k=>String(i[k]??'').trim())};
+const starDone=e=>!!e.star&&['s','t','a','r'].every(k=>(e.star[k]||'').trim());
+const inboxItems=()=>S.inbox.flatMap(d=>(d.items||[]).map(it=>({...it,uid:d.uid})));
+const isWithdrawn=x=>x.source==='inbox'&&inboxItems().some(i=>i.uid===x.endorserId&&i.id===x.itemId&&i.withdrawn);
+const liveEnd=()=>Object.values(S.endorse).filter(x=>x.status==='accepted'&&!isWithdrawn(x));
+const endFor=id=>liveEnd().filter(x=>x.entryId===id);
+function strength(e){const en=endFor(e.id);if(en.some(x=>x.source==='inbox'))return 'verified';if((e.evidence||[]).length||en.length)return 'documented';if((e.desc||'').trim()||hasNum(e)||(e.impact?.customer||'').trim())return 'self';return 'none'}
+const strTag=s=>`<span class="str ${s}"><i></i>${STR[s]}</span>`;
+function entryXp(e){let x=10;const end=e.happenedEnd||e.happenedOn;if(e.loggedOn&&end&&diffDays(end,tsDay(e.loggedOn))<=2)x+=5;if((e.evidence||[]).length)x+=15;if(hasNum(e))x+=10;if(starDone(e))x+=10;return x}
+function game(){
+ const weeks={},add=(d,x)=>{const k=wk(d);weeks[k]=(weeks[k]||0)+x};
+ const es=Object.values(S.entries);
+ es.forEach(e=>e.loggedOn&&add(tsDay(e.loggedOn),entryXp(e)));
+ liveEnd().forEach(x=>add(x.acceptedAt?tsDay(x.acceptedAt):(x.sentAt||today()),25+25*(+x.stars||0)));
+ const logged=new Set(es.filter(e=>e.loggedOn).map(e=>wk(tsDay(e.loggedOn))));
+ const keys=Object.keys(weeks).sort();const cur=wk(today());
+ let xp=0,run=0,best=0,freezes=2;
+ if(keys.length){let w=keys[0],guard=0;while(w<=cur&&guard++<2000){if(logged.has(w))run++;else if(w!==cur){if(run>0&&freezes>0)freezes--;else{run=0;freezes=2}}best=Math.max(best,run);const m=run>=2?Math.min(1.5,1+0.1*(run-1)):1;xp+=(weeks[w]||0)*m;w=addDays(w,7)}}
+ xp=Math.round(xp);
+ let n=1;while(xp>=50*n*(n+1))n++;
+ const lo=50*(n-1)*n,hi=50*n*(n+1);
+ const mult=run>=2?Math.min(1.5,1+0.1*(run-1)):1;
+ const cat={};es.forEach(e=>{if(e.category)cat[e.category]=(cat[e.category]||0)+1});
+ const top=Object.entries(cat).sort((a,b)=>b[1]-a[1])[0];
+ const c={n:es.length,ev:es.filter(e=>(e.evidence||[]).length).length,num:es.filter(hasNum).length,star:es.filter(starDone).length,cat,ver:liveEnd().filter(x=>x.source==='inbox').length,end:liveEnd().length,stars:liveEnd().reduce((a,x)=>a+(+x.stars||0),0),streak:best,boss:Object.values(S.projects).filter(p=>p.done).length};
+ return {xp,lvl:n,lo,hi,prog:(xp-lo)/(hi-lo),streak:run,best,mult,freezes,cls:top?CLASS[top[0]]:'Adventurer',c};
+}
+const BADGES=[
+ ['First Blood','Log your first win',c=>c.n>=1,'M8 20l10-14 4 4-14 10z M6 22l3-3'],
+ ['Paper Trail','10 wins with evidence',c=>c.ev>=10,'M7 5h10l3 3v14H7z M10 11h7 M10 15h7 M10 19h5'],
+ ['Team Player','5 wins helping the team',c=>(c.cat['Helping the team']||0)>=5,'M9 10a3 3 0 106 0 3 3 0 10-6 0 M5 22c0-4 3-7 7-7s7 3 7 7'],
+ ['Sage','3 mentoring wins',c=>(c.cat['Mentoring']||0)>=3,'M12 3l8 4-8 4-8-4z M7 9v6c3 3 7 3 10 0V9'],
+ ['Quantifier','10 wins with an impact number',c=>c.num>=10,'M5 20V12 M10 20V7 M15 20v-6 M20 20V4'],
+ ['Storyteller','5 complete STAR stories',c=>c.star>=5,'M5 5h14v12H9l-4 4z'],
+ ['Honoured','Your first verified kudos',c=>c.ver>=1,'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z'],
+ ['Golden Star','Manager extra credit',c=>c.stars>=1,'M12 2l3 6 6 1-4.5 4.3 1 6.2L12 16.6 6.5 19.5l1-6.2L3 9l6-1z'],
+ ['Steady Hand','A 4-week streak',c=>c.streak>=4,'M12 3c3 4 6 6 6 11a6 6 0 01-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z'],
+ ['Boss Slayer','Finish a campaign',c=>c.boss>=1,'M6 18L18 6 M14 6h4v4 M5 15l4 4 M4 20l2-2']
+];
+function readiness(){
+ const p=S.profile,from=p.lastReview||addDays(today(),-365);
+ const es=Object.values(S.entries).filter(e=>(e.happenedOn||'')>=from);const n=es.length;
+ const ev=es.filter(e=>(e.evidence||[]).length||endFor(e.id).length).length,num=es.filter(hasNum).length,st=es.filter(starDone).length;
+ const en=liveEnd().filter(x=>(x.sentAt||'')>=from).length;
+ const score=n?Math.round(100*(.35*ev/n+.25*num/n+.2*Math.min(en/3,1)+.1*Math.min(st/5,1)+.1*Math.min(n/12,1))):0;
+ return {from,n,ev,num,st,en,score};
+}
+function reminders(){
+ const r=[],t=today(),now=new Date(),p=S.profile,es=Object.values(S.entries);
+ if(p.remind===false)return r;
+ const thisWk=es.filter(e=>e.loggedOn&&wk(tsDay(e.loggedOn))===wk(t)).length;
+ const [hh,mm]=(p.wrapTime||'15:30').split(':').map(Number);const day=now.getDay();
+ if((day===5&&(now.getHours()*60+now.getMinutes())>=hh*60+mm)||day===6||day===0)r.push({k:'fri',t:T(`Friday wrap-up: what went well this week? You have logged ${thisWk} ${thisWk===1?'win':'wins'} so far.`,`End-of-week quest: what went well? ${thisWk} logged so far.`),a:'new',b:'Log a win'});
+ if(p.nextReview){const d=diffDays(t,p.nextReview);if(d>=0&&d<=30){const rd=readiness();r.push({k:'rev',t:T(`Your review is in ${d} ${d===1?'day':'days'}. Readiness is ${rd.score}%.`,`The season finale is in ${d} ${d===1?'day':'days'}. Readiness ${rd.score}%.`),a:'go-writeups',b:'Draft a case'})}}
+ Object.values(S.projects).filter(pr=>!pr.done&&pr.end&&pr.end<t).slice(0,2).forEach(pr=>r.push({k:'p'+pr.id,t:`${esc(pr.name)} ended on ${fmt(pr.end)}. What were the results and numbers?`,a:'proj',id:pr.id,b:'Add results',safe:1}));
+ es.filter(e=>!(e.evidence||[]).length&&e.loggedOn&&diffDays(tsDay(e.loggedOn),t)>=3&&diffDays(tsDay(e.loggedOn),t)<=30).slice(0,3).forEach(e=>r.push({k:'e'+e.id,t:`Got a screenshot or email for “${esc(e.title)}”?`,a:'edit',id:e.id,b:'Add proof',safe:1}));
+ const pend=pendingInbox().length;if(pend)r.push({k:'kud',t:`You have ${pend} new ${pend===1?'kudos':'kudos'} waiting for your approval.`,a:'go-kudos',b:'Review'});
+ if(now.getDate()<=5&&es.length)r.push({k:'mon',t:'A new month: draft a short recap of last month for your manager?',a:'recap',b:'Draft recap'});
+ let hid={};try{hid=JSON.parse(localStorage.getItem('bs-hide-'+t)||'{}')}catch(e){}
+ return r.filter(x=>!hid[x.k]);
+}
+const pendingInbox=()=>inboxItems().filter(i=>!i.withdrawn&&!S.endorse['in-'+i.uid+'-'+i.id]);
+
+/* ---------- rendering ---------- */
+function applyMode(){document.body.classList.toggle('game',isGame());document.body.classList.toggle('safe',!!S.profile.officeSafe);$('#modeBtn').textContent=isGame()?'Professional mode':'Game mode';$('#modeBtn').hidden=!OWNER}
+function route(){const h=location.hash.slice(1);if(h.startsWith('vouch'))return OWNER?'kudos':'send';return NAV.some(n=>n[0]===h)?h:'home'}
+function renderNav(){const r=route();$('#nav').innerHTML=OWNER?NAV.map(([k,p,g])=>`<a href="#${k}" ${r===k?'aria-current="page"':''}>${T(p,g)}</a>`).join('')+`<a href="#" class="plus" data-act="new">+ ${T('Win','Quest')}</a>`:''}
+function render(){
+ const a=document.activeElement;
+ if(a&&main.contains(a)&&a.matches('input,textarea,select')){pending=true;return}
+ pending=false;renderNav();
+ if(store==='loading'){main.innerHTML=`<section class="band"><div class="wrap"><p class="mute">${stale?'Still connecting to your saved sheet. It will appear as soon as it loads.':'Opening your brag sheet…'}</p></div></section>`;return}
+ const r=route();
+ const v={home:isGame()?gameHome:proHome,timeline:timeline,skills:skills,projects:projects,kudos:kudos,stories:stories,writeups:writeups,setup:setup,send:sender}[r];
+ main.innerHTML=(stale?`<div class="band" style="padding-block:10px;background:var(--pink)"><div class="wrap small">Your sheet may be out of date while the connection is slow.</div></div>`:'')+(store==='local'&&OWNER?`<div class="band" style="padding-block:10px;background:var(--pink)"><div class="wrap small">Test version · saved on this device only · back up from Settings → Export · <a href="https://github.com/NadiaGalavants/brag-sheet/issues/new" target="_blank" rel="noopener">send feedback</a></div></div>`:'')+v();
+ after(r);
+ if(isGame()&&store!=='loading'){const g=game();if(lastLvl!==null&&g.lvl>lastLvl&&!S.profile.officeSafe)lvlUp();lastLvl=g.lvl}
+}
+function lvlUp(){const l=$('#lvlup');l.style.display='grid';l.firstElementChild.style.animation='none';void l.offsetWidth;l.firstElementChild.style.animation='';setTimeout(()=>l.style.display='none',1600)}
+document.addEventListener('focusout',()=>{if(pending)setTimeout(()=>{if(pending)render()},50)});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+let qDate='today';
+function qcap(){const g=isGame();return `<form class="qcap" id="qForm"><label for="qTitle">${g?'Which quest did you complete?':'What did you win today?'}</label>
+ <input id="qTitle" placeholder="Fixed the broken report for the finance team" autocomplete="off">
+ <div class="chips" role="group" aria-label="Happened on">${[['today','Today'],['yday','Yesterday'],['lweek','Last week']].map(([k,l])=>`<button type="button" class="chip" data-q="${k}" aria-pressed="${qDate===k}">${l}</button>`).join('')}<input type="date" id="qPick" aria-label="Pick a date" max="${today()}" value="${/^\d/.test(qDate)?qDate:''}"></div>
+ <div class="row"><button class="btn">${g?'Complete quest':'Save win'}</button><button type="button" class="btn ghost" id="qMore">Add details</button></div></form>`}
+const qDay=()=>qDate==='today'?today():qDate==='yday'?addDays(today(),-1):qDate==='lweek'?addDays(today(),-7):qDate;
+function remList(){const r=reminders();if(!r.length)return `<p class="mute">Nothing needs your attention. Log wins as they happen and the reminders will keep track.</p>`;return `<ul class="list">${r.map(x=>`<li class="rem"><p>${x.safe?x.t:esc(x.t)}</p><span class="row"><button class="btn sm" data-act="${x.a}" data-id="${x.id||''}">${x.b}</button><button class="link" data-act="hide" data-id="${x.k}" aria-label="Dismiss for today">Later</button></span></li>`).join('')}</ul>`}
+function meters(rd){return [['Evidence',rd.ev,rd.n],['Impact numbers',rd.num,rd.n],['Kudos (target 3)',Math.min(rd.en,3),3],['STAR stories (target 5)',Math.min(rd.st,5),5]].map(([l,a,b])=>`<div class="meter"><span>${l}</span><div class="track"><i style="width:${pct(a,b)}%"></i></div><b>${pct(a,b)}%</b></div>`).join('')}
+function winCard(e){const g=isGame(),s=strength(e),ev=(e.evidence||[]).length,pr=S.projects[e.projectId];
+ return `<button class="card win" data-act="view" data-id="${esc(e.id)}">${g?`<span class="small mute">Quest completed · +${entryXp(e)} XP</span>`:''}<h3>${esc(e.title)}</h3>
+ <span class="meta"><span>${fmt(e.happenedOn)}${e.happenedEnd?' – '+fmt(e.happenedEnd):''}</span>${e.category?`<span class="tag">${esc(e.category)}</span>`:''}${pr?`<span>${esc(pr.name)}</span>`:''}</span>
+ <span class="meta">${strTag(s)}${ev?`<span>${ev} ${g?'loot':ev===1?'piece of evidence':'pieces of evidence'}</span>`:''}${endFor(e.id).length?`<span>${endFor(e.id).length} kudos</span>`:''}</span></button>`}
+
+function proHome(){
+ const es=ents(),t=today(),m=t.slice(0,7),p=S.profile;
+ const month=es.filter(e=>(e.happenedOn||'').startsWith(m)).length;
+ const cov=pct(es.filter(e=>(e.evidence||[]).length||endFor(e.id).length).length,es.length);
+ const d=p.nextReview?diffDays(t,p.nextReview):null;const rd=readiness();
+ const ms=p.proBadges?(()=>{const g=game();return `<section class="band"><div class="wrap"><h2>Milestones</h2><div class="badges">${BADGES.map(b=>badge(b,g.c)).join('')}</div></div></section>`})():'';
+ return `<section class="band hero"><div class="wrap heroGrid">${qcap()}
+ <div class="stats"><div class="stat peach"><b>${month}</b><span>${month===1?'win':'wins'} this month</span></div>
+ <div class="stat pink"><b>${cov}%</b><span>of wins have evidence</span></div>
+ <div class="stat surf wide">${d!==null&&d>=0?`<b>${d}</b><span>${d===1?'day':'days'} until your review · readiness ${rd.score}%</span>`:`<b>${es.length}</b><span>${es.length===1?'win':'wins'} on your sheet. <button class="link" data-act="go-setup">Set your review date</button></span>`}</div></div></div></section>
+ <section class="band peach"><div class="wrap cols"><div><h2>Reminders</h2>${remList()}</div>
+ <div><h2>Review readiness</h2><p class="big">${rd.score}%</p><p class="mute small">${rd.n} ${rd.n===1?'win':'wins'} since ${fmt(rd.from)}</p>${meters(rd)}</div></div></section>
+ <section class="band"><div class="wrap"><div class="row" style="justify-content:space-between"><h2>Recent wins</h2>${es.length?'<a href="#timeline">See all</a>':''}</div>
+ ${es.length?`<div class="cards">${es.slice(0,6).map(winCard).join('')}</div>`:`<div class="empty"><h3>Your sheet is empty</h3><p>Type one line above about something that went well this week. Small fixes and favours to the team count.</p></div>`}</div></section>${ms}`;
+}
+const AV=["...hhhhhh...","..hhhhhhhh..","..hssssssh..","..sesssses..","..ssssssss..","...ssmmss...","....ssss....","..cccccccc..",".sccyyyyccs.",".sccccccccs.","...cccccc...","...pp..pp...","...pp..pp...","..bbb..bbb.."];
+const AVC={h:'#14163a',s:'#FFC9B0',e:'#14163a',m:'#E8B7B7',c:'#FFF4B0',y:'#E8B7B7',p:'#FFC9B0',b:'#14163a'};
+const avatar=()=>`<svg class="av" viewBox="-1 -1 14 16" shape-rendering="crispEdges" role="img" aria-label="Your pixel adventurer">${AV.map((r,y)=>[...r].map((ch,x)=>ch==='.'?'':`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${AVC[ch]}"/>`).join('')).join('')}</svg>`;
+function badge(b,c){const on=b[2](c);return `<div class="badge ${on?'':'off'}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="${on?'var(--acc)':'var(--line)'}"/><path d="${b[3]}" fill="none" stroke="${on?'var(--onacc)':'var(--mute)'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2.4 2.4) scale(.8)"/></svg><b>${b[0]}</b><span class="mute">${on?'Earned':b[1]}</span></div>`}
+function quests(){const t=today(),w=wk(t),es=Object.values(S.entries);
+ const thisWk=es.filter(e=>e.loggedOn&&wk(tsDay(e.loggedOn))===w);
+ const upd=es.filter(e=>e.updatedAt&&wk(tsDay(e.updatedAt))===w);
+ return [['Log 2 wins and attach 1 piece of evidence',Math.min(thisWk.length,2)+Math.min(thisWk.filter(e=>(e.evidence||[]).length).length,1),3,'+40 XP'],
+ ['Add an impact number to a win',Math.min(upd.filter(hasNum).length,1),1,'+10 XP'],
+ ['Write the STAR details for one win',Math.min(upd.filter(starDone).length,1),1,'+10 XP']];}
+function gameHome(){
+ const g=game(),es=ents(),p=S.profile,t=today(),d=p.nextReview?diffDays(t,p.nextReview):null,rd=readiness();
+ return `<section class="band hero"><div class="wrap heroGrid"><div class="charCard">${S.profile.officeSafe?'<div class="big" style="color:var(--onacc)">Lv '+g.lvl+'</div>':avatar()}
+ <div><p class="small" style="margin:0">Level ${g.lvl} ${esc(g.cls)}</p><h1 style="font-size:clamp(28px,4vw,42px)">${esc(p.name||'Adventurer')}</h1>
+ <div class="xp" role="progressbar" aria-valuenow="${g.xp}" aria-valuemin="${g.lo}" aria-valuemax="${g.hi}" aria-label="Experience"><i style="width:${Math.round(g.prog*100)}%"></i></div>
+ <p class="small" style="margin:0">${g.xp} XP · ${g.hi-g.xp} to level ${g.lvl+1}</p>
+ <p class="small" style="margin:6px 0 0">Streak ${g.streak} ${g.streak===1?'week':'weeks'}${g.mult>1?` · ×${g.mult.toFixed(1)} XP`:''} · ${g.freezes} streak ${g.freezes===1?'freeze':'freezes'} left</p></div></div>
+ ${qcap()}</div></section>
+ <section class="band peach"><div class="wrap cols"><div><h2>Weekly quests</h2><ul class="list">${quests().map(([q,a,b,x])=>`<li class="rem"><p><b>${q}</b><br><span class="small">${a}/${b} · ${x}</span></p><div class="track" style="flex:0 0 120px"><i style="width:${pct(a,b)}%"></i></div></li>`).join('')}</ul>
+ <h2 style="margin-top:22px">Messages from the guild</h2>${remList()}</div>
+ <div><h2>Season</h2>${d!==null&&d>=0?`<p class="big">${d}</p><p>${d===1?'day':'days'} until the season finale (your review).</p>`:`<p>Set your review date in Camp to start a season.</p>`}<p class="mute small">Readiness ${rd.score}% · ${rd.n} quests since ${fmt(rd.from)}</p>${meters(rd)}</div></div></section>
+ <section class="band"><div class="wrap"><h2>Badges</h2><div class="badges">${BADGES.map(b=>badge(b,g.c)).join('')}</div></div></section>
+ <section class="band surf"><div class="wrap"><div class="row" style="justify-content:space-between"><h2>Recent quests</h2>${es.length?'<a href="#timeline">Quest log</a>':''}</div>${es.length?`<div class="cards">${es.slice(0,6).map(winCard).join('')}</div>`:`<div class="empty" style="background:var(--bg)"><h3>No quests yet</h3><p>Log your first win above to earn the First Blood badge.</p></div>`}
+ <p class="mute small" style="margin-top:14px">XP rewards good record-keeping, not how impressive the work sounds: +10 log, +5 within 48 hours, +15 evidence, +10 impact number, +10 STAR, +25 verified kudos, +25 per manager star. Points never appear in write-ups or exports.</p></div></section>`;
+}
+
+/* timeline */
+const TF={q:'',cat:'',skill:'',proj:'',str:''};
+function allSkills(){const m={};Object.values(S.entries).forEach(e=>(e.skills||[]).forEach(s=>{const k=s.trim();if(k)m[k]=(m[k]||0)+1}));return Object.keys(m).sort((a,b)=>a.localeCompare(b))}
+const opt=(v,l,sel)=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(l)}</option>`;
+function timeline(){
+ const g=isGame();
+ return `<section class="band"><div class="wrap"><h1>${g?'Quest log':'Timeline'}</h1>
+ <div class="filters"><div class="q"><label for="tq" class="small">Search</label><input id="tq" type="search" value="${esc(TF.q)}" placeholder="Search wins, notes and evidence"></div>
+ <div><label for="tc" class="small">Category</label><select id="tc">${opt('','All',TF.cat)}${CATS.map(c=>opt(c,c,TF.cat)).join('')}</select></div>
+ <div><label for="ts" class="small">Skill</label><select id="ts">${opt('','All',TF.skill)}${allSkills().map(c=>opt(c,c,TF.skill)).join('')}</select></div>
+ <div><label for="tp" class="small">Project</label><select id="tp">${opt('','All',TF.proj)}${Object.values(S.projects).map(p=>opt(p.id,p.name,TF.proj)).join('')}</select></div>
+ <div><label for="tsr" class="small">Evidence</label><select id="tsr">${opt('','All',TF.str)}${Object.entries(STR).map(([k,l])=>opt(k,l,TF.str)).join('')}</select></div></div>
+ <div id="tlList"></div></div></section>`;
+}
+const hay=e=>[e.title,e.desc,e.category,(e.skills||[]).join(' '),e.impact&&Object.values(e.impact).join(' '),e.star&&Object.values(e.star).join(' '),(e.evidence||[]).map(v=>v.label+' '+(v.text||'')).join(' '),endFor(e.id).map(x=>x.msg+' '+x.name).join(' ')].join(' ').toLowerCase();
+function renderTl(){const el=$('#tlList');if(!el)return;const g=isGame(),q=TF.q.trim().toLowerCase();
+ const es=ents().filter(e=>(!q||hay(e).includes(q))&&(!TF.cat||e.category===TF.cat)&&(!TF.skill||(e.skills||[]).includes(TF.skill))&&(!TF.proj||e.projectId===TF.proj)&&(!TF.str||strength(e)===TF.str));
+ if(!Object.keys(S.entries).length){el.innerHTML=`<div class="empty"><h3>Nothing logged yet</h3><p>Your wins will appear here by date.</p><button class="btn" data-act="new">Log a win</button></div>`;return}
+ if(!es.length){el.innerHTML=`<div class="empty"><p>No wins match these filters.</p></div>`;return}
+ const by={};es.forEach(e=>{const k=(e.happenedOn||'').slice(0,7);(by[k]=by[k]||[]).push(e)});
+ el.innerHTML=Object.entries(by).map(([k,list])=>`<div class="month"><h2>${g?'Region: ':''}${pd(k+'-01').toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2><span class="mute">${list.length} ${g?(list.length===1?'quest explored':'quests explored'):(list.length===1?'win':'wins')}</span></div><div class="cards">${list.map(winCard).join('')}</div>`).join('');
+}
+
+/* skills */
+function skills(){const g=isGame(),es=Object.values(S.entries),m={};
+ es.forEach(e=>(e.skills||[]).forEach(s=>{s=s.trim();if(!s)return;const o=m[s]=m[s]||{n:0,doc:0,first:e.happenedOn,last:e.happenedOn,cats:{}};o.n++;if(strength(e)==='documented'||strength(e)==='verified')o.doc++;if(e.happenedOn<o.first)o.first=e.happenedOn;if(e.happenedOn>o.last)o.last=e.happenedOn;if(e.category)o.cats[e.category]=(o.cats[e.category]||0)+1}));
+ const list=Object.entries(m).sort((a,b)=>b[1].n-a[1].n);const max=list[0]?.[1].n||1;
+ if(!list.length)return `<section class="band"><div class="wrap"><h1>${g?'Skill tree':'Skills'}</h1><div class="empty"><p>Tag wins with skills such as SQL or public speaking, and this view shows which skills your evidence supports.</p></div></div></section>`;
+ if(g){const br={};list.forEach(([s,o])=>{const c=Object.entries(o.cats).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Other';(br[c]=br[c]||[]).push([s,o])});
+  return `<section class="band"><div class="wrap"><h1>Skill tree</h1><p class="mute">Each skill gains a level for every two quests tagged with it, up to level 5.</p><div class="cards">${Object.entries(br).map(([c,l])=>`<div class="card"><h3>${esc(c)} branch</h3><ul class="list">${l.map(([s,o])=>{const lv=Math.min(5,1+Math.floor(o.n/2));return `<li class="row" style="justify-content:space-between"><span>${esc(s)}</span><span class="lvl" aria-label="Level ${lv}">${[1,2,3,4,5].map(i=>`<i class="${i<=lv?'on':''}"></i>`).join('')}</span></li>`}).join('')}</ul></div>`).join('')}</div></div></section>`}
+ return `<section class="band"><div class="wrap"><h1>Skills</h1><p class="mute">How many wins back each skill, and how many of those have evidence. Use it to find gaps before a promotion.</p>
+ <div class="card">${list.map(([s,o])=>`<div class="meter" style="grid-template-columns:minmax(0,12em) minmax(0,1fr) 7em"><button class="link" style="text-align:left" data-act="skill" data-id="${esc(s)}">${esc(s)}</button><div class="track"><i style="width:${pct(o.n,max)}%"></i></div><span class="small">${o.n} · ${o.doc} with proof</span></div>`).join('')}</div>
+ <p class="mute small" style="margin-top:10px">Select a skill to see its wins in the timeline.</p></div></section>`;
+}
+
+/* projects */
+function projects(){const g=isGame(),ps=Object.values(S.projects).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
+ return `<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between"><h1>${g?'Campaigns':'Projects'}</h1><button class="btn" data-act="proj">${g?'New campaign':'New project'}</button></div>
+ ${ps.length?`<div class="cards">${ps.map(p=>{const ms=p.miles||[],done=ms.filter(x=>x.d).length,es=Object.values(S.entries).filter(e=>e.projectId===p.id);
+  return `<div class="card boss"><span class="small mute">${p.done?(g?'Boss defeated':'Finished'):(g?'Boss battle':'Active')}${p.start?' · '+fmt(p.start):''}${p.end?' – '+fmt(p.end):''}</span><h3>${esc(p.name)}</h3>${p.goal?`<p class="small">${esc(p.goal)}</p>`:''}
+  ${ms.length?(g?`<div class="hp" role="progressbar" aria-label="Boss health" aria-valuenow="${ms.length-done}" aria-valuemax="${ms.length}"><i style="width:${pct(ms.length-done,ms.length)}%"></i></div><span class="small">${ms.length-done} of ${ms.length} HP left</span>`:`<div class="track"><i style="width:${pct(done,ms.length)}%"></i></div><span class="small">${done} of ${ms.length} milestones</span>`)+`<ul class="list">${ms.map((m,i)=>`<li><label class="check"><input type="checkbox" data-act="mile" data-id="${esc(p.id)}" data-i="${i}" ${m.d?'checked':''}> ${esc(m.t)}</label></li>`).join('')}</ul>`:''}
+  ${p.result?`<p class="small"><b>Results:</b> ${esc(p.result)}</p>`:''}
+  <span class="small">${es.length} linked ${es.length===1?'win':'wins'}</span><div class="row"><button class="btn sm soft" data-act="proj" data-id="${esc(p.id)}">Edit</button>${es.length?`<button class="btn sm soft" data-act="projwins" data-id="${esc(p.id)}">See wins</button>`:''}</div></div>`}).join('')}</div>`
+ :`<div class="empty"><p>${g?'Big projects become boss battles: each milestone you finish takes a chunk off the health bar.':'Group related wins under a project, such as a launch made of ten small wins.'}</p><button class="btn" data-act="proj">${g?'Start a campaign':'Add a project'}</button></div>`}</div></section>`;
+}
+
+/* kudos */
+function kudosLink(entryId){return (ART_URL||'[this page’s link]')+'#vouch'+(entryId?'-'+entryId:'')}
+function kudos(){const g=isGame(),pend=pendingInbox(),all=Object.values(S.endorse).sort((a,b)=>(b.sentAt||'').localeCompare(a.sentAt||''));
+ const acc=all.filter(x=>x.status==='accepted'),hid=all.filter(x=>x.status==='hidden');
+ const h=location.hash.slice(1);const ent=h.startsWith('vouch-')?S.entries[h.slice(6)]:null;
+ const q=x=>`<div class="quote"><div>“${esc(x.msg)}”</div><footer>${esc(x.name)||'Someone'}${x.role?', '+esc(x.role):''} · ${esc(x.rel||'')}${x.external||x.rel==='client'?' · external':''} · ${fmt(x.sentAt)} ${x.stars?`<span class="stars" aria-label="${x.stars} stars extra credit">${'★'.repeat(x.stars)}</span>`:''} ${x.source==='inbox'?strTag('verified'):'<span class="tag">Recorded by you</span>'}${isWithdrawn(x)?' <span class="tag">Withdrawn by sender</span>':''}</footer></div>`;
+ return `<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between"><h1>${g?'Party buffs':'Recognition'}</h1><button class="btn" data-act="addend">Record kudos you received</button></div>
+ ${pend.length?`<h2>Waiting for your approval</h2><p class="mute small">Nothing appears on your sheet until you accept it. If you hide one, the sender is not told.</p><div class="cards">${pend.map(i=>`<div class="card">${q({...i,source:'inbox'})}<p class="small mute" style="margin-top:8px">Signed in as <span data-uname="${esc(i.uid)}">…</span></p><div class="field"><label for="ln-${esc(i.id)}" class="small">Link to a win</label><select id="ln-${esc(i.id)}">${opt('','Stand-alone kudos','')}${ents().map(e=>opt(e.id,e.title,i.entryRef||'')).join('')}</select></div><div class="row"><button class="btn sm" data-act="accept" data-id="${esc(i.uid)}" data-i="${esc(i.id)}">Accept</button><button class="btn sm ghost" data-act="hidek" data-id="${esc(i.uid)}" data-i="${esc(i.id)}">Hide</button></div></div>`).join('')}</div>`:''}
+ ${acc.length?`<h2 style="margin-top:20px">${g?'Guild honours':'On your sheet'}</h2><div class="cards">${acc.map(x=>`<div class="card">${q(x)}<div class="field" style="margin-top:10px"><label for="lk-${esc(x.id)}" class="small">Linked win</label><select id="lk-${esc(x.id)}" data-act="relink" data-id="${esc(x.id)}">${opt('','Stand-alone kudos',x.entryId||'')}${ents().map(e=>opt(e.id,e.title,x.entryId||'')).join('')}</select></div><button class="link" data-act="hideend" data-id="${esc(x.id)}">Hide</button></div>`).join('')}</div>`:`<div class="empty" style="margin-top:12px"><p>Kudos from your manager and peers are the strongest proof you can hold. Ask for some below, or record praise you already received.</p></div>`}
+ ${hid.length?`<details class="more" style="margin-top:20px"><summary>Hidden (${hid.length})</summary>${hid.map(x=>`<div style="margin:8px 0">${q(x)}<button class="link" data-act="unhide" data-id="${esc(x.id)}">Show on my sheet</button></div>`).join('')}</details>`:''}
+ </div></section>
+ <section class="band peach"><div class="wrap cols"><div><h2>Ask for kudos</h2><p>Send this to a manager, peer or client. They reply by email or chat, and you record their words here with “Record kudos you received”.</p>
+ <div class="field"><label for="askEntry">About a specific win (optional)</label><select id="askEntry">${opt('','General kudos',ent?.id||'')}${ents().map(e=>opt(e.id,e.title,ent?.id||'')).join('')}</select></div>
+ <div class="field"><label for="askText">Message</label><textarea id="askText" rows="5"></textarea></div><button class="btn" data-act="copyask">Copy message</button></div>
+ <div><h2>Before you send it</h2><ul><li>Ask about a specific win: specific praise makes stronger proof.</li><li>Paste their words exactly. Once saved, the words are locked and can only be hidden, never edited.</li><li>A screenshot of their message makes good evidence too: attach it to the win.</li><li>From a manager, you can add 1 to 3 stars of extra credit.</li></ul></div></div></section>`;
+}
+function askText(id){const e=S.entries[id],n=S.profile.name||'I';return `Hi! I keep a record of my work wins. ${e?`If you were happy with “${e.title}”, would`:'Would'} you reply with a line or two of kudos for me? A sentence on what I did and the difference it made is perfect.${n==='I'?'':`\n\nThanks,\n${n}`}`}
+
+/* stories */
+const SF={c:'',q:''};
+function stories(){const g=isGame();
+ return `<section class="band"><div class="wrap"><h1>${g?'Tales of valour':'Interview story bank'}</h1><p class="mute">Your STAR stories, filed by competency. Add STAR details to any win, or ask Claude to draft them.</p>
+ <div class="filters" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div class="q"><label for="sq" class="small">Search</label><input id="sq" type="search" value="${esc(SF.q)}" placeholder="conflict, deadline, stakeholder…"></div>
+ <div><label for="sc" class="small">Competency</label><select id="sc">${opt('','All',SF.c)}${COMPS.map(c=>opt(c,c,SF.c)).join('')}</select></div></div><div id="stList"></div></div></section>`}
+function renderSt(){const el=$('#stList');if(!el)return;const q=SF.q.toLowerCase();
+ const es=ents().filter(e=>e.star&&Object.values(e.star).some(v=>(v||'').trim())).filter(e=>(!SF.c||(e.comps||[]).includes(SF.c))&&(!q||hay(e).includes(q)));
+ const todo=ents().filter(e=>!starDone(e)).length;
+ el.innerHTML=(es.length?`<div class="cards">${es.map(e=>`<div class="card"><h3>${esc(e.title)}</h3><p class="meta">${fmt(e.happenedOn)} ${(e.comps||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</p>${[['s','Situation'],['t','Task'],['a','Action'],['r','Result']].map(([k,l])=>`<p class="small"><b>${l}:</b> ${esc(e.star[k]||'—')}</p>`).join('')}<button class="btn sm soft" data-act="edit" data-id="${esc(e.id)}">Edit</button></div>`).join('')}</div>`:`<div class="empty"><p>No stories match yet.</p></div>`)+(todo?`<p class="mute small" style="margin-top:12px">${todo} ${todo===1?'win has':'wins have'} no complete STAR story yet. Open one and use “Draft STAR with Claude”.</p>`:'');
+}
+
+/* write-ups */
+const W={type:'resume',from:'',to:'',extra:'',redact:true,sel:null,text:'',busy:false,ctrl:null,outId:null};
+function range(k){const t=today(),p=S.profile;if(k==='12m')return [addDays(t,-365),t];if(k==='rev')return [p.lastReview||addDays(t,-365),t];if(k==='q'){const d=new Date();const m=Math.floor(d.getMonth()/3)*3;return [ld(new Date(d.getFullYear(),m,1)),t]}if(k==='lm'){const d=new Date();return [ld(new Date(d.getFullYear(),d.getMonth()-1,1)),ld(new Date(d.getFullYear(),d.getMonth(),0))]}if(k==='wk')return [wk(t),t];return [addDays(t,-365),t]}
+function inRange(){return ents().filter(e=>(e.happenedOn||'')>=W.from&&(e.happenedOn||'')<=W.to)}
+function writeups(){if(!W.from){[W.from,W.to]=range('12m')}
+ const es=inRange();if(!W.sel)W.sel=new Set(es.map(e=>e.id));
+ const outs=Object.values(S.outputs).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+ return `<section class="band"><div class="wrap"><h1>Write-ups</h1><p class="mute">Pick a purpose and a date range. ${SAMPLE?'Claude drafts the text from your wins':'The draft is built from your wins'}, and it always comes out in the professional style.</p>
+ <div class="tabsmall" role="group" aria-label="Write-up type">${Object.entries(OUT).map(([k,[n]])=>`<button class="chip" data-act="wtype" data-id="${k}" aria-pressed="${W.type===k}">${n}</button>`).join('')}</div>
+ <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))"><div class="card">
+ <div class="chips" style="margin-bottom:10px">${[['12m','Last 12 months'],['rev','Since last review'],['q','This quarter'],['lm','Last month'],['wk','This week']].map(([k,l])=>`<button class="chip" data-act="wrange" data-id="${k}">${l}</button>`).join('')}</div>
+ <div class="grid2"><div class="field"><label for="wFrom">From</label><input type="date" id="wFrom" value="${W.from}"></div><div class="field"><label for="wTo">To</label><input type="date" id="wTo" value="${W.to}"></div></div>
+ <details class="more"><summary>Wins included (${es.filter(e=>W.sel.has(e.id)).length} of ${es.length})</summary><div style="max-height:260px;overflow:auto">${es.map(e=>`<label class="check"><input type="checkbox" data-act="wsel" data-id="${esc(e.id)}" ${W.sel.has(e.id)?'checked':''}> ${esc(e.title)} <span class="mute small">${fmt(e.happenedOn)}</span></label>`).join('')||'<p class="mute">No wins in this range.</p>'}</div></details>
+ ${W.type==='criteria'&&!(S.profile.criteria||'').trim()?`<p class="warn">Paste your company’s career framework in Settings first.</p>`:''}
+ <div class="field"><label for="wExtra">Anything to add? (optional)</label><input id="wExtra" value="${esc(W.extra)}" placeholder="e.g. aiming for Senior Analyst; keep it under 300 words"></div>
+ <label class="check"><input type="checkbox" id="wRedact" ${W.redact?'checked':''}> Redact names and figures listed in Settings</label>
+ <div class="row" style="margin-top:8px"><button class="btn" data-act="gen" ${W.busy?'disabled':''}>${W.busy?'Writing…':'Draft '+OUT[W.type][0].toLowerCase()}</button>${W.busy?'<button class="btn ghost" data-act="stop">Stop</button>':''}</div></div>
+ <div><label for="woText">Draft (you can edit it)</label><textarea id="woText" class="out" placeholder="Your draft appears here.">${esc(W.text)}</textarea>
+ <div class="row" style="margin-top:8px"><button class="btn sm" data-act="copyout">Copy</button>${DL?'<button class="btn sm soft" data-act="dl" data-id="md">Download Markdown</button><button class="btn sm soft" data-act="dl" data-id="html">Download for Word or PDF</button>':''}<button class="btn sm soft" data-act="saveout">Save draft</button></div>${DL?'<p class="mute small">The Word/PDF file is an HTML page: open it in Word, or in a browser and print to PDF.</p>':''}</div></div>
+ ${outs.length?`<h2 style="margin-top:28px">Saved drafts</h2><ul class="list">${outs.map(o=>`<li class="rem"><p><b>${esc(OUT[o.type]?.[0]||o.type)}</b> · ${fmt(o.from)} – ${fmt(o.to)} · ${o.entryIds?.length||0} wins · saved ${fmtTs(o.createdAt)}${o.exports?.length?` · exported ${o.exports.length}×`:''}</p><span class="row"><button class="btn sm soft" data-act="openout" data-id="${esc(o.id)}">Open</button><button class="link" data-act="delout" data-id="${esc(o.id)}">Delete</button></span></li>`).join('')}</ul>`:''}</div></section>`;
+}
+function redactor(){const p=S.profile,words=(p.redact||'').split(',').map(s=>s.trim()).filter(Boolean);
+ return s=>{if(!W.redact)return s;let o=String(s??'');words.forEach(w=>{o=o.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'[redacted]')});if(p.hideAmounts)o=o.replace(/[$£€]\s?\d[\d,.]*\s?(k|m|bn|million|thousand)?\b/gi,'[amount]').replace(/\b\d[\d,.]*\s?(USD|GBP|EUR|dollars|pounds|euros)\b/gi,'[amount]');return o}}
+function packEntries(list){const R=redactor();return list.map(e=>{const pr=S.projects[e.projectId];return {title:R(e.title),happened:e.happenedOn+(e.happenedEnd?' to '+e.happenedEnd:''),category:e.category||'',skills:e.skills||[],project:pr?R(pr.name):'',what:R(e.desc||''),impact:Object.fromEntries(Object.entries(e.impact||{}).filter(([k,v])=>String(v).trim()).map(([k,v])=>[k,R(v)])),star:starDone(e)||(e.star&&Object.values(e.star).some(Boolean))?Object.fromEntries(Object.entries(e.star).map(([k,v])=>[k,R(v)])):undefined,competencies:e.comps||[],evidence:(e.evidence||[]).map(v=>R(v.kind+': '+v.label)),endorsements:endFor(e.id).map(x=>({from:R(x.name)+(x.role?', '+R(x.role):''),relationship:x.rel,words:R(x.msg),extra_credit_stars:x.stars||0})),evidence_strength:STR[strength(e)]}})}
+function buildPrompt(list){const p=S.profile,R=redactor();
+ const sa=liveEnd().filter(x=>!x.entryId&&(x.sentAt||'')>=W.from&&(x.sentAt||'')<=W.to).map(x=>({from:R(x.name)+(x.role?', '+R(x.role):''),words:R(x.msg)}));
+ return `You write career documents from a person's own work log.\n\nRules: use only the facts in the log below. Never invent numbers, names, dates or outcomes; if a figure is missing, leave it out rather than guess. Quote endorsements exactly. Keep any "[redacted]" or "[amount]" placeholders as they are. Write in plain, confident British English. Output Markdown only, with no preamble. Never mention points, XP, levels, quests or anything game-like.\n\nTask: ${OUT[W.type][0]}. ${OUT[W.type][1]}\n\nPerson: ${R(p.role||'')}${p.company?' at '+R(p.company):''}. Period: ${W.from} to ${W.to}.\n${W.type==='criteria'||W.type==='raise'?(p.criteria?`\nLevel criteria:\n${R(p.criteria)}\n`:''):''}${W.extra?`\nExtra instructions from the person: ${W.extra}\n`:''}\nWork log (JSON):\n${JSON.stringify(list)}\n${sa.length?`\nStand-alone endorsements:\n${JSON.stringify(sa)}\n`:''}`}
+function template(list){const L=list,b=s=>s.charAt(0).toUpperCase()+s.slice(1);const imp=e=>{const i=e.impact||{};return [i.hours&&`saving ${i.hours} hours`,i.money&&`worth ${i.money}`,i.people&&`helping ${i.people} people`,i.errors&&`cutting errors by ${i.errors}`,i.customer].filter(Boolean).join(', ')};
+ if(W.type==='stories')return L.map(e=>`### ${e.title}\n\n**Situation:** ${e.star?.s||'(add detail)'}\n\n**Task:** ${e.star?.t||'(add detail)'}\n\n**Action:** ${e.star?.a||e.what||'(add detail)'}\n\n**Result:** ${e.star?.r||imp(e)||'(add detail)'}`).join('\n\n');
+ if(W.type==='raise'||W.type==='criteria'){const by={};L.forEach(e=>(by[e.category||'Other']=by[e.category||'Other']||[]).push(e));return `## Summary\n\nBetween ${fmt(W.from)} and ${fmt(W.to)} I delivered ${L.length} documented wins across ${Object.keys(by).length} areas.\n\n`+Object.entries(by).map(([c,l])=>`## ${c}\n\n`+l.map(e=>`- ${b(e.title)}${imp(e)?' – '+imp(e):''}`).join('\n')).join('\n\n')+`\n\n## Evidence appendix\n\n`+L.map(e=>`- **${e.title}** (${e.happened}): ${e.evidence.join('; ')||'no evidence attached'}${e.endorsements.map(x=>`\n  - “${x.words}” – ${x.from}`).join('')}`).join('\n')}
+ return L.map(e=>`- ${b(e.title)}${imp(e)?', '+imp(e):''}`).join('\n')}
+async function generate(){const list=packEntries(inRange().filter(e=>W.sel.has(e.id)));if(!list.length){toast('Choose at least one win.');return}
+ W.outId=null;
+ if(!SAMPLE){W.text=template(list);render();return}
+ W.busy=true;W.text='';render();W.ctrl=new AbortController();
+ try{const r=await SAMPLE(buildPrompt(list),{signal:W.ctrl.signal,cache:false,modelTier:'complex',onText:({text})=>{W.text=text;const t=$('#woText');if(t&&document.activeElement!==t)t.value=text}});W.text=r.text}
+ catch(e){if(e?.text)W.text=e.text;if(e?.code==='not_granted'){SAMPLE=null;toast('Claude drafting is off for this page. Using templates instead.')}else if(e?.code==='rate_limited')toast('Claude is busy. Wait a moment and try again.');else if(e?.name!=='AbortError'&&e?.code!=='aborted')toast('The draft stopped early. Try again.')}
+ W.busy=false;render()}
+function md2html(md){const lines=esc(md).split('\n');let h='',inL=false;for(const l of lines){const m=l.match(/^(#{1,4})\s+(.*)/);const li=l.match(/^\s*[-*]\s+(.*)/);if(li){if(!inL){h+='<ul>';inL=true}h+=`<li>${inl(li[1])}</li>`;continue}if(inL){h+='</ul>';inL=false}if(m)h+=`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`;else if(l.trim())h+=`<p>${inl(l)}</p>`}if(inL)h+='</ul>';return h;function inl(s){return s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>')}}
+
+/* settings */
+function setup(){const p=S.profile;
+ return `<section class="band"><div class="wrap"><h1>${isGame()?'Camp':'Settings'}</h1><form id="setForm" class="cols" novalidate>
+ <div class="card"><h2>You</h2><div class="grid2"><div class="field"><label for="sName">Name</label><input id="sName" value="${esc(p.name)}" autocomplete="name"></div><div class="field"><label for="sRole">Role</label><input id="sRole" value="${esc(p.role)}"></div><div class="field"><label for="sCo">Company</label><input id="sCo" value="${esc(p.company)}"></div></div>
+ <div class="grid2"><div class="field"><label for="sLast">Last review</label><input type="date" id="sLast" value="${esc(p.lastReview)}"></div><div class="field"><label for="sNext">Next review</label><input type="date" id="sNext" value="${esc(p.nextReview)}"></div></div>
+ <h2>Look</h2><div class="field"><label for="sMode">Mode</label><select id="sMode">${opt('pro','Professional',p.mode||'pro')}${opt('game','Game (RPG)',p.mode||'pro')}</select></div>
+ <label class="check"><input type="checkbox" id="sSafe" ${p.officeSafe?'checked':''}> Office-safe: keep game mechanics, tone down the visuals</label>
+ <label class="check"><input type="checkbox" id="sBadges" ${p.proBadges?'checked':''}> Show milestones in Professional mode</label>
+ <h2 style="margin-top:14px">Reminders</h2><label class="check"><input type="checkbox" id="sRem" ${p.remind===false?'':'checked'}> Show reminders on the home screen</label>
+ <div class="field"><label for="sWrap">Friday wrap-up from</label><input type="time" id="sWrap" value="${esc(p.wrapTime||'15:30')}" style="width:auto"></div>
+ <p class="mute small">Reminders show when you open this page. It can’t send notifications.</p></div>
+ <div class="card"><h2>Level criteria</h2><div class="field"><label for="sCrit">Paste your company’s career framework</label><textarea id="sCrit" rows="7" placeholder="e.g. Senior level: leads projects end to end; mentors others; influences across teams…">${esc(p.criteria)}</textarea></div>
+ <h2>Redaction</h2><div class="field"><label for="sRed">Words to hide in write-ups (comma separated)</label><input id="sRed" value="${esc(p.redact)}" placeholder="Client names, product codenames"></div>
+ <label class="check"><input type="checkbox" id="sAmt" ${p.hideAmounts?'checked':''}> Hide money amounts in write-ups</label>
+ <div class="row" style="margin-top:14px"><button class="btn">Save settings</button></div></div></form></div></section>
+ <section class="band peach"><div class="wrap cols"><div><h2>Your data</h2><p>${store==='db'?'Your sheet is saved to your Claude account and is private to you. The owner of this page can’t read it, even on a shared page.':'Your sheet is saved only in this browser on this device. Nobody else can see it, not even the person who made this app.'} Export a backup regularly, and import it to move your sheet to another device or browser.</p>
+ <div class="row">${DL?'<button class="btn" data-act="export">Export all data (JSON)</button>':'<button class="btn" data-act="copyexport">Copy all data (JSON)</button>'}<label class="btn soft" for="impFile" style="margin:0">Import a backup</label><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+ <p class="mute small" style="margin-top:8px">Attached files stay on this device and are listed by name in the backup. Clearing your browser’s site data deletes your sheet, so export first.</p>
+ <h2 style="margin-top:18px">Put it on your phone</h2><ul><li><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.</li><li><b>Android:</b> open it in Chrome, tap ⋮, then Add to Home screen or Install app.</li></ul><p class="mute small">It then opens like an app and works offline. Your phone keeps its own sheet: use Export and Import to copy wins across.</p></div>
+ <div><h2>Privacy</h2><ul><li>Nothing you log leaves your device. There’s no account, server or tracking.</li><li>Ask people before you record their kudos and name here.</li><li>Check your company’s rules before attaching work emails or screenshots. A redacted screenshot is often safer.</li></ul>
+ <button class="btn ghost" data-act="wipe">Delete everything</button></div></div></section>`;
+}
+
+/* sender (non-owner) */
+function startSender(){render();Promise.all([DB.doc('kudos/'+UID).get().catch(()=>null),DB.doc('public/owner').get().catch(()=>null),USER?.me?.().catch(()=>null)]).then(([m,p,me])=>{S.mine=m?.exists?{...m.data()}:{items:[]};S.pub=p?.exists?p.data():null;S.me=me;render()})}
+function sender(){if(OWNER)return kudos();const who=S.pub?.name||'the owner of this brag sheet';const items=(S.mine?.items||[]).slice().reverse();
+ const last=items.find(i=>!i.withdrawn);const wait=last?7-diffDays(tsDay(last.sentAt),today()):0;
+ const h=location.hash.slice(1);const ref=h.startsWith('vouch-')?h.slice(6):'';
+ return `<section class="band hero"><div class="wrap heroGrid"><form class="qcap" id="sendForm" novalidate><label for="kMsg">Send kudos to ${esc(who)}</label>
+ ${ref?'<p style="margin:0">You were asked about a specific piece of work.</p>':''}
+ <textarea id="kMsg" placeholder="Thanks for leading the incident call on Tuesday. You kept everyone calm and we were back up in an hour." style="background:var(--onacc);color:var(--acc);border:0;min-height:130px"></textarea>
+ <div class="grid2"><div><label for="kName" style="font-size:15px">Your name</label><input id="kName" value="${esc(S.me?.name||'')}" style="background:var(--onacc);color:var(--acc);border:0"></div><div><label for="kRole" style="font-size:15px">Your role</label><input id="kRole" style="background:var(--onacc);color:var(--acc);border:0"></div>
+ <div><label for="kRel" style="font-size:15px">You are their</label><select id="kRel" style="background:var(--onacc);color:var(--acc);border:0"><option value="peer">Peer</option><option value="manager">Manager</option><option value="client">Client (external)</option><option value="other">Other</option></select></div>
+ <div id="kStarsW"><label for="kStars" style="font-size:15px">Extra credit (managers)</label><select id="kStars" style="background:var(--onacc);color:var(--acc);border:0"><option value="0">None</option><option value="1">1 star</option><option value="2">2 stars</option><option value="3">3 stars</option></select></div></div>
+ <label class="check" style="font-size:15px;color:var(--onacc);font-family:var(--bf)"><input type="checkbox" id="kOk"> I agree that my name and these words can be stored and shown by them.</label>
+ <div class="row"><button class="btn" ${wait>0||store!=='db'?'disabled':''}>Send kudos</button></div>${wait>0?`<p style="margin:0">You can send another in ${wait} ${wait===1?'day':'days'}.</p>`:''}</form>
+ <div class="card"><h2>How this works</h2><p>Your words are locked once sent: they can hide them, but never edit them. They choose whether it appears on their sheet. You can withdraw it within 7 days.</p><p class="mute small">You only see this form. Their wins stay private.</p></div></div></section>
+ ${items.length?`<section class="band peach"><div class="wrap"><h2>Kudos you sent</h2><ul class="list">${items.map(i=>`<li class="rem"><p>“${esc(i.msg)}” <span class="mute small">${fmtTs(i.sentAt)}${i.withdrawn?' · withdrawn':''}</span></p>${!i.withdrawn&&diffDays(tsDay(i.sentAt),today())<=7?`<button class="btn sm ghost" data-act="withdraw" data-id="${esc(i.id)}">Withdraw</button>`:''}</li>`).join('')}</ul></div></section>`:''}`;
+}
+
+/* post-render wiring */
+function after(r){
+ if(r==='timeline'){renderTl();[['#tq','q','input'],['#tc','cat','change'],['#ts','skill','change'],['#tp','proj','change'],['#tsr','str','change']].forEach(([s,k,ev])=>$(s).addEventListener(ev,e=>{TF[k]=e.target.value;renderTl()}))}
+ if(r==='stories'){renderSt();$('#sq').addEventListener('input',e=>{SF.q=e.target.value;renderSt()});$('#sc').addEventListener('change',e=>{SF.c=e.target.value;renderSt()})}
+ if(r==='writeups'){$('#wFrom').addEventListener('change',e=>{W.from=e.target.value;W.sel=null;render()});$('#wTo').addEventListener('change',e=>{W.to=e.target.value;W.sel=null;render()});$('#wExtra').addEventListener('input',e=>W.extra=e.target.value);$('#wRedact').addEventListener('change',e=>W.redact=e.target.checked);$('#woText').addEventListener('input',e=>W.text=e.target.value)}
+ if(r==='kudos'){const a=$('#askEntry'),t=$('#askText');if(a){t.value=askText(a.value);a.addEventListener('change',()=>t.value=askText(a.value))}
+  const ids=[...new Set($$('[data-uname]').map(x=>x.dataset.uname))];if(ids.length&&USER?.profiles)USER.profiles(ids).then(ps=>$$('[data-uname]').forEach(x=>x.textContent=ps?.[x.dataset.uname]?.name||'a colleague')).catch(()=>{});else $$('[data-uname]').forEach(x=>x.textContent='a colleague')}
+ if(r==='setup'){$('#impFile').addEventListener('change',importFile)}
+ if(r==='send'&&$('#kRel')){const f=()=>$('#kStarsW').hidden=$('#kRel').value!=='manager';$('#kRel').addEventListener('change',f);f()}
+}
+
+/* ---------- entry form ---------- */
+let F=null,evWarned=false;
+function fillSelects(){$('#fCat').innerHTML=opt('','Choose…','')+CATS.map(c=>opt(c,c,'')).join('');$('#fProj').innerHTML=opt('','None','')+Object.values(S.projects).map(p=>opt(p.id,p.name,'')).join('')}
+function openEntry(id,preset={}){
+ const e=id?S.entries[id]:null;fillSelects();F={id:e?.id||null,evidence:clone(e?.evidence||[])};evWarned=false;
+ $('#entryHead').textContent=e?T('Edit win','Edit quest'):T('New win','New quest');
+ const v=(s,x)=>$(s).value=x??'';
+ v('#fTitle',preset.title??e?.title);v('#fHappened',preset.date||e?.happenedOn||today());v('#fHappenedEnd',e?.happenedEnd);$('#fHappened').max=today();
+ v('#fDesc',e?.desc);v('#fCat',e?.category);v('#fProj',e?.projectId);v('#fSkills',(e?.skills||[]).join(', '));v('#fVis',e?.visibility||'private');
+ const i=e?.impact||{};v('#fHours',i.hours);v('#fMoney',i.money);v('#fPeople',i.people);v('#fErrors',i.errors);v('#fCust',i.customer);
+ const st=e?.star||{};v('#fS',st.s);v('#fT',st.t);v('#fA',st.a);v('#fR',st.r);
+ $('#fComps').innerHTML=COMPS.map((c,k)=>`<label class="check" style="min-height:36px"><input type="checkbox" id="comp-${k}" value="${esc(c)}" ${(e?.comps||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('');
+ $('#fLogged').textContent=e?`Logged on ${fmtTs(e.loggedOn)}. This date is locked.${(e.history||[]).length?` Edited ${e.history.length} ${e.history.length===1?'time':'times'}.`:''}`:'The “logged on” time is recorded for you when you save, and can’t be changed.';
+ $('#moreDetails').open=!!(e||preset.open);$('#aiBox').innerHTML='';$('#evWarn').innerHTML='';$('#evText').value='';$('#evFile').value='';
+ $('#tidyBtn').hidden=$('#starBtn').hidden=!SAMPLE;$('#micBtn').hidden=!DICT;
+ renderEv();evKind();$('#dlgEntry').showModal();if(!e)$('#fTitle').focus();
+}
+function renderEv(){$('#evList').innerHTML=F.evidence.length?F.evidence.map((v,k)=>`<div class="ev"><span><b>${esc(v.kind)}</b> · ${evLink({...v,text:''})} <span class="locked">· captured ${fmtTs(v.capturedAt)}</span></span><button type="button" class="link" data-evdel="${k}">Remove</button></div>`).join(''):'<p class="mute small">No evidence yet. Entries with proof carry much more weight.</p>'}
+function evKind(){const k=$('#evKind').value;$('#evFileWrap').hidden=k!=='file';$('#evTextWrap').hidden=k==='file';$('#evTextLbl').textContent={link:'Link (https://…)',message:'Paste the message',email:'Paste the email text',metric:'The metric, e.g. “Report runtime cut from 3h to 10min”'}[k]||''}
+$('#evKind').addEventListener('change',evKind);
+$('#evList').addEventListener('click',e=>{const k=e.target.dataset.evdel;if(k!==undefined){F.evidence.splice(+k,1);renderEv()}});
+$('#evAdd').addEventListener('click',async()=>{
+ const k=$('#evKind').value,now=new Date().toISOString(),w=$('#evWarn');
+ if(k==='file'){const f=$('#evFile').files[0];if(!f){toast('Choose a file first.');return}
+  if(!ASSETS){toast('File uploads aren’t available here. Add a link or paste the text instead.');return}
+  if(CONF.test(f.name)&&!evWarned){evWarned=true;w.innerHTML='<p class="warn">This file name suggests it may be confidential. Consider a redacted screenshot instead. Select “Add evidence” again to attach it anyway.</p>';return}
+  const b=$('#evAdd');b.disabled=true;b.textContent='Uploading…';
+  try{const r=await ASSETS.upload(f);F.evidence.push({id:nid(),kind:f.type.startsWith('image/')?'screenshot':'file',label:f.name,assetId:r.id,url:r.url||('/_blob/'+r.id),capturedAt:now,source:'Upload'});$('#evFile').value=''}catch(e){toast(e?.code==='unsupported_type'?e.message:'Upload failed. Try again.')}
+  b.disabled=false;b.textContent='Add evidence'}
+ else{const t=$('#evText').value.trim();if(!t)return;
+  if(k==='link'&&!/^https:\/\//i.test(t)){toast('Links need to start with https://');return}
+  if(CONF.test(t)&&!evWarned){evWarned=true;w.innerHTML='<p class="warn">This looks like it may contain confidential information. Consider redacting it. Select “Add evidence” again to attach it anyway.</p>';return}
+  F.evidence.push(k==='link'?{id:nid(),kind:'link',label:t,url:t,capturedAt:now,source:'Link'}:{id:nid(),kind:k,label:t.length>90?t.slice(0,90)+'…':t,text:t,capturedAt:now,source:'Pasted'});$('#evText').value=''}
+ evWarned=false;w.innerHTML='';renderEv()});
+const editable=e=>JSON.stringify([e.title,e.happenedOn,e.happenedEnd,e.desc,e.category,e.skills,e.projectId,e.impact,e.star,e.comps,e.visibility,(e.evidence||[]).map(v=>v.id)]);
+$('#entryForm').addEventListener('submit',ev=>{ev.preventDefault();
+ const title=$('#fTitle').value.trim();if(!title){$('#fTitle').focus();toast('Give the win a one-line title.');return}
+ const now=new Date().toISOString(),old=F.id?S.entries[F.id]:null;let hap=$('#fHappened').value||today();if(hap>today())hap=today();
+ const e={id:old?.id||nid(),title,happenedOn:hap,happenedEnd:$('#fHappenedEnd').value&&$('#fHappenedEnd').value>=hap?$('#fHappenedEnd').value:'',loggedOn:old?.loggedOn||now,updatedAt:now,
+  desc:$('#fDesc').value.trim(),category:$('#fCat').value,projectId:$('#fProj').value,skills:$('#fSkills').value.split(',').map(s=>s.trim()).filter(Boolean),visibility:$('#fVis').value,
+  impact:{hours:$('#fHours').value.trim(),money:$('#fMoney').value.trim(),people:$('#fPeople').value.trim(),errors:$('#fErrors').value.trim(),customer:$('#fCust').value.trim()},
+  star:{s:$('#fS').value.trim(),t:$('#fT').value.trim(),a:$('#fA').value.trim(),r:$('#fR').value.trim()},comps:$$('#fComps input:checked').map(x=>x.value),evidence:F.evidence,history:old?.history||[]};
+ if(old&&editable(old)!==editable(e)){const {history,...snap}=old;e.history=[...(old.history||[]),{...snap,at:old.updatedAt||old.loggedOn}].slice(-25)}
+ put('entries',e);$('#dlgEntry').close();if(hasNum(e))$('#nudge').style.display='none';
+ toast(old?'Saved.':T('Win saved.',`Quest complete! +${entryXp(e)} XP`));
+ if(!old&&!hasNum(e))nudge(e);
+});
+/* dictation */
+function setupDict(){if(!DICT)return;$('#micBtn').hidden=false;let on=false;
+ DICT.onFinal(({text})=>{const d=$('#fDesc');d.value=(d.value?d.value.replace(/\s*$/,' '):'')+text});
+ DICT.onState(({state})=>{on=state==='listening';$('#micBtn').textContent=on?'Stop':'Speak a note'});
+ $('#micBtn').addEventListener('click',()=>{if(on){DICT.stop().catch(()=>{});return}DICT.start().catch(e=>{if(e?.code==='not_granted'){$('#micBtn').hidden=true}})})}
+/* AI tidy + STAR */
+async function aiJson(prompt){try{return await SAMPLE.json(prompt,{modelTier:'default'})}catch(e){if(e?.code==='not_granted'){SAMPLE=null;$('#tidyBtn').hidden=$('#starBtn').hidden=true}toast(e?.code==='rate_limited'?'Claude is busy. Try again shortly.':'Claude couldn’t help just now.');return null}}
+$('#tidyBtn').addEventListener('click',async()=>{const b=$('#tidyBtn');b.disabled=true;b.textContent='Thinking…';
+ const r=await aiJson(`Tidy up this work-win note for a personal brag sheet. Keep strictly to the facts given; never invent numbers or outcomes. Return only JSON: {"title": one clear line starting with a past-tense verb, "desc": 1 to 3 clear sentences, "category": one of ${JSON.stringify(CATS)}, "skills": up to 4 short skill tags, "impact": {"hours": "", "money": "", "people": "", "errors": "", "customer": ""} filled only with figures stated in the note, "missing": one short question asking for the most useful missing impact figure}.\n\nTitle: ${$('#fTitle').value}\nNote: ${$('#fDesc').value}`);
+ b.disabled=false;b.textContent='Tidy up with Claude';if(!r)return;
+ const rows=[['title','Title',r.title,'#fTitle'],['desc','What I did',r.desc,'#fDesc'],['category','Category',CATS.includes(r.category)?r.category:'','#fCat'],['skills','Skills',(r.skills||[]).join(', '),'#fSkills'],...[['hours','Hours saved','#fHours'],['money','Money','#fMoney'],['people','People helped','#fPeople'],['errors','Errors reduced','#fErrors'],['customer','Customer result','#fCust']].map(([k,l,s])=>[k,l,r.impact?.[k],s])].filter(x=>x[2]&&String(x[2]).trim()&&String(x[2]).trim()!==$(x[3]).value.trim());
+ window.__ai=rows;
+ $('#aiBox').innerHTML=`<div class="ai"><h3>Claude suggests</h3>${rows.length?rows.map((x,k)=>`<label class="check" style="align-items:flex-start"><input type="checkbox" checked data-ai="${k}"> <span><b>${x[1]}:</b> ${esc(x[2])}</span></label>`).join('')+'<div class="row"><button type="button" class="btn sm" id="aiApply">Apply selected</button><button type="button" class="link" id="aiNo">Discard</button></div>':'<p>No changes needed.</p>'}${r.missing?`<p class="small" style="margin-top:8px">${esc(r.missing)}</p>`:''}</div>`;
+ $('#aiApply')?.addEventListener('click',()=>{$$('[data-ai]').forEach(c=>{if(c.checked){const x=rows[+c.dataset.ai];$(x[3]).value=x[2]}});$('#aiBox').innerHTML=''});
+ $('#aiNo')?.addEventListener('click',()=>$('#aiBox').innerHTML='')});
+$('#starBtn').addEventListener('click',async()=>{const b=$('#starBtn');b.disabled=true;b.textContent='Drafting…';
+ const r=await aiJson(`Draft a STAR interview story from this work win. Use only the facts given; where something is unknown, write a short question in brackets for the person to answer instead of inventing it. Return only JSON: {"s": situation, "t": task, "a": action in first person, "r": result, "competencies": up to 3 of ${JSON.stringify(COMPS)}}.\n\nTitle: ${$('#fTitle').value}\nNotes: ${$('#fDesc').value}\nImpact: hours ${$('#fHours').value}; money ${$('#fMoney').value}; people ${$('#fPeople').value}; errors ${$('#fErrors').value}; customer ${$('#fCust').value}\nCurrent draft: S ${$('#fS').value} | T ${$('#fT').value} | A ${$('#fA').value} | R ${$('#fR').value}`);
+ b.disabled=false;b.textContent='Draft STAR with Claude';if(!r)return;
+ [['s','#fS'],['t','#fT'],['a','#fA'],['r','#fR']].forEach(([k,s])=>{if(r[k]&&!$(s).value.trim())$(s).value=r[k]});
+ (r.competencies||[]).forEach(c=>{const k=COMPS.indexOf(c);if(k>=0)$('#comp-'+k).checked=true});toast('Draft added to the empty STAR boxes. Check it before saving.')});
+
+/* impact nudge */
+function nudge(e){const n=$('#nudge');const c=e.category;
+ const [q,k,ph]=c==='Customer'?['What was the customer result?','customer','e.g. renewed for 2 years']:(c==='Helping the team'||c==='Mentoring'||c==='Leadership')?['Roughly how many people did this help?','people','e.g. 12']:['Roughly how many hours did this save?','hours','e.g. 3 a week'];
+ n.innerHTML=`<h3 id="nudgeQ">${q}</h3><p class="small">${T('Wins with a number carry more weight.','+10 XP for an impact number.')}</p><form id="nForm" class="row"><input id="nVal" placeholder="${ph}" style="flex:1 1 150px" aria-labelledby="nudgeQ"><button class="btn sm">Add</button><button type="button" class="link" id="nSkip">Skip</button></form>`;
+ n.style.display='block';$('#nVal').focus();
+ $('#nSkip').onclick=()=>n.style.display='none';
+ $('#nForm').onsubmit=ev=>{ev.preventDefault();const v=$('#nVal').value.trim();n.style.display='none';if(!v)return;const cur=S.entries[e.id];if(!cur)return;put('entries',{...clone(cur),impact:{...cur.impact,[k]:v},updatedAt:new Date().toISOString()})}}
+
+/* entry view */
+function viewEntry(id){const e=S.entries[id];if(!e)return;const g=isGame(),s=strength(e),i=e.impact||{},pr=S.projects[e.projectId],en=endFor(id);
+ const imp=[['Hours saved',i.hours],['Money',i.money],['People helped',i.people],['Errors reduced',i.errors],['Customer result',i.customer]].filter(x=>x[1]);
+ $('#viewBody').innerHTML=`<div class="dlgHead"><div>${g?`<span class="small mute">Quest completed · +${entryXp(e)} XP</span>`:''}<h2 id="viewHead">${esc(e.title)}</h2></div><button type="button" class="x" data-close aria-label="Close">×</button></div>
+ <p class="meta">${strTag(s)}${e.category?`<span class="tag">${esc(e.category)}</span>`:''}${pr?`<span>${esc(pr.name)}</span>`:''}<span>${e.visibility==='manager'?'Shareable with manager':'Private'}</span></p>
+ <p class="small">Happened on <b>${fmt(e.happenedOn)}${e.happenedEnd?' – '+fmt(e.happenedEnd):''}</b> · Logged on <b>${fmtTs(e.loggedOn)}</b> <span class="locked">(locked)</span></p>
+ ${e.desc?`<p>${esc(e.desc).replace(/\n/g,'<br>')}</p>`:''}
+ ${imp.length?`<div class="grid2" style="margin-bottom:12px">${imp.map(([l,v])=>`<div class="card"><span class="small mute">${l}</span><div style="font-weight:700;font-size:18px">${esc(v)}</div></div>`).join('')}</div>`:''}
+ ${(e.skills||[]).length?`<p class="chips">${e.skills.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</p>`:''}
+ <h3>${g?'Loot':'Evidence'}</h3>${(e.evidence||[]).length?e.evidence.map(v=>`<div class="ev"><span><b>${esc(v.kind)}</b> · ${evLink(v)}</span><span class="locked">${esc(v.source||'')} · ${fmtTs(v.capturedAt)}</span></div>`).join(''):'<p class="mute">No evidence yet.</p>'}
+ ${en.length?`<h3 style="margin-top:12px">Kudos</h3>${en.map(x=>`<div class="quote" style="margin-bottom:8px">“${esc(x.msg)}”<footer>${esc(x.name)}${x.role?', '+esc(x.role):''} · ${fmt(x.sentAt)} ${x.stars?`<span class="stars">${'★'.repeat(x.stars)}</span>`:''}</footer></div>`).join('')}`:''}
+ ${starDone(e)||Object.values(e.star||{}).some(Boolean)?`<h3 style="margin-top:12px">STAR</h3>${[['s','Situation'],['t','Task'],['a','Action'],['r','Result']].map(([k,l])=>e.star[k]?`<p class="small"><b>${l}:</b> ${esc(e.star[k])}</p>`:'').join('')}`:''}
+ ${(e.history||[]).length?`<details class="more"><summary>Version history (${e.history.length})</summary>${e.history.slice().reverse().map(h=>`<div class="card" style="margin:6px 0;background:var(--bg)"><p class="small mute">Version saved ${fmtTs(h.at)}</p><p class="small"><b>${esc(h.title)}</b> · ${fmt(h.happenedOn)}</p>${h.desc?`<p class="small">${esc(h.desc)}</p>`:''}${h.impact?`<p class="small mute">${esc(Object.entries(h.impact).filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join(' · '))}</p>`:''}</div>`).join('')}</details>`:''}
+ <div class="row" style="margin-top:16px;justify-content:space-between"><button class="link" data-act="delentry" data-id="${esc(id)}">Delete</button><span class="row"><button class="btn ghost" data-act="askfor" data-id="${esc(id)}">Ask for kudos</button><button class="btn" data-act="edit" data-id="${esc(id)}">Edit</button></span></div>`;
+ const d=$('#dlgView');if(!d.open)d.showModal()}
+
+/* projects form */
+let PF=null;
+function openProj(id){const p=id?S.projects[id]:null;PF=id||null;$('#projHead').textContent=p?T('Edit project','Edit campaign'):T('New project','New campaign');
+ $('#pName').value=p?.name||'';$('#pStart').value=p?.start||'';$('#pEnd').value=p?.end||'';$('#pGoal').value=p?.goal||'';$('#pMiles').value=(p?.miles||[]).map(m=>(m.d?'[x] ':'')+m.t).join('\n');$('#pResult').value=p?.result||'';$('#pDone').checked=!!p?.done;$('#pDel').hidden=!p;$('#dlgProj').showModal()}
+$('#projForm').addEventListener('submit',ev=>{ev.preventDefault();const name=$('#pName').value.trim();if(!name){$('#pName').focus();return}
+ const old=PF?S.projects[PF]:null;put('projects',{id:old?.id||nid(),name,start:$('#pStart').value,end:$('#pEnd').value,goal:$('#pGoal').value.trim(),result:$('#pResult').value.trim(),done:$('#pDone').checked,miles:$('#pMiles').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>({t:s.replace(/^\[x\]\s*/i,''),d:/^\[x\]/i.test(s)})),createdAt:old?.createdAt||new Date().toISOString()});$('#dlgProj').close()});
+$('#pDel').addEventListener('click',()=>{const p=S.projects[PF];if(!p)return;$('#dlgProj').close();confirmDo(`Delete the project “${p.name}”? Its wins stay on your sheet.`,()=>{const c=clone(p);del('projects',p.id);toast('Project deleted.',()=>put('projects',c))})});
+
+/* endorsement form */
+$('#endForm').addEventListener('submit',ev=>{ev.preventDefault();const msg=$('#eMsg').value.trim(),name=$('#eName').value.trim();if(!msg||!name){toast('Add who it’s from and their words.');return}
+ const now=new Date().toISOString();put('endorse',{id:nid(),source:'pasted',name,role:$('#eRole').value.trim(),rel:$('#eRel').value,external:$('#eRel').value==='client',msg,sentAt:$('#eDate').value||today(),entryId:$('#eEntry').value,stars:+$('#eStars').value,status:'accepted',acceptedAt:now});$('#dlgEnd').close();toast(T('Kudos saved.','Party buff gained! +'+(25+25*+$('#eStars').value)+' XP'))});
+function openEnd(entryId){$('#endForm').reset();$('#eDate').value=today();$('#eEntry').innerHTML=opt('','Stand-alone kudos','')+ents().map(e=>opt(e.id,e.title,entryId||'')).join('');$('#dlgEnd').showModal()}
+
+/* sender submit */
+document.addEventListener('submit',async ev=>{
+ if(ev.target.id==='qForm'){ev.preventDefault();const t=$('#qTitle').value.trim();if(!t){$('#qTitle').focus();return}const now=new Date().toISOString();const e={id:nid(),title:t,happenedOn:qDay(),happenedEnd:'',loggedOn:now,updatedAt:now,desc:'',category:'',projectId:'',skills:[],visibility:'private',impact:{},star:{},comps:[],evidence:[],history:[]};$('#qTitle').value='';$('#qTitle').blur();put('entries',e);toast(T('Win saved.',`Quest complete! +${entryXp(e)} XP`),null,'Add details',()=>openEntry(e.id));nudge(e)}
+ if(ev.target.id==='setForm'){ev.preventDefault();const v=s=>$(s).value.trim();putProfile({...S.profile,name:v('#sName'),role:v('#sRole'),company:v('#sCo'),lastReview:$('#sLast').value,nextReview:$('#sNext').value,mode:$('#sMode').value,officeSafe:$('#sSafe').checked,proBadges:$('#sBadges').checked,remind:$('#sRem').checked,wrapTime:$('#sWrap').value||'15:30',criteria:$('#sCrit').value,redact:v('#sRed'),hideAmounts:$('#sAmt').checked});toast('Settings saved.')}
+ if(ev.target.id==='sendForm'){ev.preventDefault();const msg=$('#kMsg').value.trim();if(!msg){$('#kMsg').focus();return}if(!$('#kOk').checked){toast('Please tick the agreement first.');return}
+  const h=location.hash.slice(1);const rel=$('#kRel').value;
+  const it={id:nid(),msg,name:$('#kName').value.trim(),role:$('#kRole').value.trim(),rel,external:rel==='client',stars:rel==='manager'?+$('#kStars').value:0,entryRef:h.startsWith('vouch-')?h.slice(6):'',sentAt:new Date().toISOString(),withdrawn:false};
+  const next={items:[...(S.mine?.items||[]),it].slice(-50)};
+  try{await DB.doc('kudos/'+UID).set(next);S.mine=next;render();toast('Kudos sent. Thank you!')}catch(e){toast('Could not send. You may need Contributor access to this page.')}}
+});
+
+/* ---------- actions ---------- */
+function confirmDo(text,fn,typed){$('#cfText').textContent=text;$('#cfExtra').innerHTML=typed?`<div class="field"><label for="cfType">Type “${typed}” to confirm</label><input id="cfType" autocomplete="off"></div>`:'';const d=$('#dlgConfirm');$('#cfOk').onclick=()=>{if(typed&&$('#cfType').value.trim().toLowerCase()!==typed)return;d.close();fn()};d.showModal()}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied.')}catch(e){toast('Copy was blocked. Select the text and copy it yourself.')}}
+async function saveFile(name,data){if(!DL){toast('Downloads aren’t available here. Use Copy instead.');return false}try{await DL.save({filename:name,data});return true}catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'This app can’t save files. Open the page in a browser.':'The file couldn’t be saved.');return false}}
+const fullExport=()=>JSON.stringify({app:'Brag Sheet',version:1,exportedAt:new Date().toISOString(),profile:S.profile,entries:Object.values(S.entries),projects:Object.values(S.projects),endorsements:Object.values(S.endorse),outputs:Object.values(S.outputs)},null,2);
+async function importFile(ev){const f=ev.target.files[0];ev.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){toast('That file isn’t a Brag Sheet backup.');return}
+ if(d.app!=='Brag Sheet'){toast('That file isn’t a Brag Sheet backup.');return}
+ const n=(d.entries||[]).length;confirmDo(`Import ${n} ${n===1?'win':'wins'}, ${(d.projects||[]).length} projects and ${(d.endorsements||[]).length} kudos? Items with the same id are replaced.`,async()=>{toast('Importing…');for(const [col,arr] of [['entries',d.entries],['projects',d.projects],['endorse',d.endorsements],['outputs',d.outputs]])for(const o of arr||[])if(o&&o.id)await put(col,o);if(d.profile&&!Object.keys(S.profile).length)await putProfile(d.profile);toast('Import finished.')})}
+async function wipe(){toast('Deleting…');for(const c of COLS)for(const id of Object.keys(S[c])){if(c==='entries'&&ASSETS)for(const v of S.entries[id]?.evidence||[])if(v.assetId)await ASSETS.delete(v.assetId).catch(()=>{});await del(c,id)}await putProfile({});toast('Everything was deleted.')}
+let toastT,toastFn;
+function toast(msg,undo,label,fn){$('#toastText').textContent=msg;const b=$('#toastAct');toastFn=undo||fn||null;b.hidden=!toastFn;b.textContent=undo?'Undo':(label||'');const t=$('#toast');t.style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',toastFn?7000:3500)}
+$('#toastAct').addEventListener('click',()=>{$('#toast').style.display='none';toastFn&&toastFn()});
+
+document.addEventListener('click',ev=>{
+ if(ev.target.closest('[data-close]')){ev.target.closest('dialog')?.close();return}
+ const q=ev.target.closest('[data-q]');if(q){qDate=q.dataset.q;$$('[data-q]').forEach(c=>c.setAttribute('aria-pressed',c===q));$('#qPick').value='';return}
+ if(ev.target.id==='qMore'){openEntry(null,{title:$('#qTitle').value.trim(),date:qDay(),open:true});$('#qTitle').value='';return}
+ const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(b.tagName==='SELECT'||(b.tagName==='INPUT'&&a!=='mile'&&a!=='wsel'))return;
+ const go=h=>{location.hash=h};
+ switch(a){
+  case 'new':ev.preventDefault();openEntry(null);break;
+  case 'view':viewEntry(id);break;
+  case 'openfile':openFile(id);break;
+  case 'edit':$('#dlgView').close();openEntry(id);break;
+  case 'delentry':{const e=S.entries[id];confirmDo(`Delete “${e.title}”? You can undo this for a few seconds.`,()=>{const c=clone(e);$('#dlgView').close();del('entries',id);toast('Win deleted.',()=>put('entries',c))});break}
+  case 'askfor':$('#dlgView').close();go('vouch-'+id);break;
+  case 'hide':{const k='bs-hide-'+today();try{const h=JSON.parse(localStorage.getItem(k)||'{}');h[id]=1;localStorage.setItem(k,JSON.stringify(h))}catch(e){}render();break}
+  case 'go-writeups':W.type='raise';[W.from,W.to]=range('rev');W.sel=null;go('writeups');break;
+  case 'recap':W.type='recap';[W.from,W.to]=range('lm');W.sel=null;go('writeups');break;
+  case 'go-kudos':go('kudos');break;case 'go-setup':go('setup');break;
+  case 'proj':openProj(id);break;
+  case 'projwins':TF.proj=id;TF.q=TF.cat=TF.skill=TF.str='';go('timeline');break;
+  case 'skill':TF.skill=id;TF.q=TF.cat=TF.proj=TF.str='';go('timeline');break;
+  case 'mile':{const p=clone(S.projects[id]);p.miles[+b.dataset.i].d=b.checked;if(p.miles.every(m=>m.d)&&!p.done){p.done=true;toast(T('All milestones done. Project finished.','Boss defeated!'))}put('projects',p);break}
+  case 'addend':openEnd();break;
+  case 'accept':case 'hidek':{const it=inboxItems().find(x=>x.uid===id&&x.id===b.dataset.i);if(!it)return;const sel=$('#ln-'+it.id);
+   put('endorse',{id:'in-'+id+'-'+it.id,source:'inbox',endorserId:id,itemId:it.id,name:it.name,role:it.role,rel:it.rel,external:!!it.external,msg:it.msg,sentAt:tsDay(it.sentAt),stars:+it.stars||0,entryId:sel?.value||'',status:a==='accept'?'accepted':'hidden',acceptedAt:new Date().toISOString()});
+   if(a==='accept')toast(T('Kudos added to your sheet.','Party buff gained! +'+(25+25*(+it.stars||0))+' XP'));break}
+  case 'hideend':put('endorse',{...clone(S.endorse[id]),status:'hidden'});break;
+  case 'unhide':put('endorse',{...clone(S.endorse[id]),status:'accepted'});break;
+  case 'copyask':copy($('#askText').value);break;
+  case 'wtype':W.type=id;render();break;
+  case 'wrange':[W.from,W.to]=range(id);W.sel=null;render();break;
+  case 'wsel':W.sel[b.checked?'add':'delete'](id);break;
+  case 'gen':generate();break;
+  case 'stop':W.ctrl?.abort();break;
+  case 'copyout':copy($('#woText').value);break;
+  case 'dl':{const t=$('#woText').value;if(!t.trim()){toast('Draft something first.');return}const name=`${OUT[W.type][0].toLowerCase().replace(/\W+/g,'-')}-${W.to}`;
+   const data=id==='md'?t:`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(OUT[W.type][0])}</title><style>body{font:11pt/1.5 Calibri,Arial,sans-serif;max-width:720px;margin:32px auto;color:#111}h1,h2,h3{color:#0231BD}</style></head><body>${md2html(t)}</body></html>`;
+   saveFile(name+'.'+(id==='md'?'md':'html'),data).then(ok=>{if(ok&&W.outId&&S.outputs[W.outId]){const o=clone(S.outputs[W.outId]);o.exports=[...(o.exports||[]),{at:new Date().toISOString(),format:id}];put('outputs',o)}});break}
+  case 'saveout':{const t=$('#woText').value;if(!t.trim()){toast('Nothing to save yet.');return}const old=W.outId&&S.outputs[W.outId];const o={...(old?clone(old):{}),id:old?.id||nid(),type:W.type,from:W.from,to:W.to,text:t,entryIds:[...W.sel],createdAt:old?.createdAt||new Date().toISOString()};W.outId=o.id;put('outputs',o);toast('Draft saved.');break}
+  case 'openout':{const o=S.outputs[id];W.type=o.type;W.from=o.from;W.to=o.to;W.text=o.text;W.sel=new Set(o.entryIds||[]);W.outId=o.id;render();scrollTo(0,0);break}
+  case 'delout':{const c=clone(S.outputs[id]);del('outputs',id);toast('Draft deleted.',()=>put('outputs',c));break}
+  case 'export':saveFile(`brag-sheet-backup-${today()}.json`,fullExport());break;
+  case 'copyexport':copy(fullExport());break;
+  case 'wipe':confirmDo('Delete every win, project, kudos, draft and setting on your sheet, and any files you uploaded? This can’t be undone. Export a backup first if you might want it.',wipe,'delete');break;
+  case 'withdraw':{const next={items:(S.mine.items||[]).map(i=>i.id===id?{...i,withdrawn:true}:i)};DB.doc('kudos/'+UID).set(next).then(()=>{S.mine=next;render();toast('Kudos withdrawn.')}).catch(()=>toast('Could not withdraw. Try again.'));break}
+ }
+});
+document.addEventListener('change',ev=>{const t=ev.target;
+ if(t.id==='qPick'&&t.value){qDate=t.value>today()?today():t.value;$$('[data-q]').forEach(c=>c.setAttribute('aria-pressed','false'))}
+ if(t.dataset.act==='relink'){put('endorse',{...clone(S.endorse[t.dataset.id]),entryId:t.value})}
+});
+$('#modeBtn').addEventListener('click',()=>putProfile({...S.profile,mode:isGame()?'pro':'game'}));
+$('#dlgView').addEventListener('close',()=>{});
+
+boot();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
